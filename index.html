@@ -25,37 +25,54 @@ select.inp{padding:0 8px}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
 .logo{width:40px;height:40px;border-radius:11px;background:#8b7cf6;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px}
 .muted{color:#8a8fa0}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
-.stat{background:#13151c;border:1px solid #23262f;border-radius:12px;padding:14px 16px}
-.stat .v{font-size:24px;font-weight:600;color:#fff;margin-top:2px}
+body{background:#07080d}
+.hero{border-radius:18px;padding:20px 22px;background:linear-gradient(120deg,#2a1f5c 0%,#14162a 55%,#0f2a2a 100%);border:1px solid #2d2a55;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:14px;flex-wrap:wrap}
+.hlogo{width:50px;height:50px;border-radius:15px;background:linear-gradient(135deg,#8b7cf6,#4fd1c5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:27px;box-shadow:0 6px 20px #8b7cf640}
+.hero .inp,.hero .btn:not(.pri){background:#ffffff10;border-color:#ffffff22}
+.btn.pri{background:linear-gradient(135deg,#8b7cf6,#6c5ce7);border:none;box-shadow:0 4px 14px #8b7cf640}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.stat{background:#10121a;border:1px solid #1f2230;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.sti{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.stat .v{font-size:22px;font-weight:600;color:#fff;line-height:1.2}
 .sec{font-size:12px;color:#8a8fa0;text-transform:uppercase;letter-spacing:.06em;margin:4px 0 10px;display:flex;align-items:center;gap:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:22px}
-.t{border-radius:14px;padding:16px;cursor:pointer;border:1px solid #23262f;background:#151821;transition:border-color .15s,transform .15s}
-.t:hover{border-color:#4a4f5e;transform:translateY(-1px)}
-.t.sel{border-color:#8b7cf6;background:#171a26}
-.t.add{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8a8fa0;min-height:126px;gap:8px}
+.t{position:relative;overflow:hidden;border-radius:16px;padding:16px;cursor:pointer;border:1px solid #1f2230;background:#10121a;transition:border-color .15s,transform .15s,box-shadow .15s}
+.t:hover{transform:translateY(-2px);border-color:#3a3f52}
+.t>*{position:relative}
+.t .glow{position:absolute;inset:0;opacity:.16;pointer-events:none}
+.t .topbar{position:absolute;left:0;top:0;right:0;height:3px}
+.t.add{border-style:dashed;border-color:#2c3040;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8a8fa0;min-height:150px;gap:8px}
 .t.add:hover{color:#c9c4ff;border-color:#8b7cf6}
-.ic{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;color:#fff}
+.chip{font-size:11px;padding:3px 8px;border-radius:20px;background:#ffffff10;color:#c9cbd6;display:inline-flex;align-items:center;gap:4px}
+.chip.warn{color:#f2bd4b;background:#f2bd4b14}
+.qa{width:28px;height:28px;border-radius:8px;background:#ffffff0d;display:flex;align-items:center;justify-content:center;color:#c9cbd6;font-size:15px;border:none;cursor:pointer}
+.qa:hover{background:#ffffff22;color:#fff;text-decoration:none}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0}
 .nm{font-size:15px;font-weight:600;color:#f2f2f6;margin-top:12px}
 .sb{font-size:12px;color:#8a8fa0;margin-top:3px}
-.tag{font-size:11px;padding:3px 9px;border-radius:6px;white-space:nowrap}
-.det{background:#11131a;border:1px solid #23262f;border-radius:16px;padding:20px}
+.tag{font-size:11px;padding:3px 10px;border-radius:20px;white-space:nowrap;font-weight:500}
+.det{position:relative;overflow:hidden;background:#10121a;border:1px solid #1f2230;border-radius:18px;padding:20px}
+.det>*{position:relative}
+.det .tint{position:absolute;inset:0;opacity:.12;pointer-events:none}
 .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
-.f{background:#161922;border:1px solid #23262f;border-radius:10px;padding:11px 13px;min-width:0}
+.f{background:#0c0e15cc;border:1px solid #1f2230;border-radius:12px;padding:11px 13px;min-width:0}
 .fl{font-size:11px;color:#8a8fa0;margin-bottom:5px;display:flex;align-items:center;gap:5px}
 .fv{font-size:13px;color:#f2f2f6;word-break:break-word;line-height:1.5}
-.lr{display:grid;grid-template-columns:1fr 1.3fr 1.4fr;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;background:#161922;border:1px solid #23262f;margin-bottom:6px;font-size:13px}
+.lr{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:#0c0e15cc;border:1px solid #1f2230;margin-bottom:6px;font-size:13px}
+.addpw{font-size:12px;color:#f2bd4b;background:none;border:none;cursor:pointer;padding:0}.addpw:hover{text-decoration:underline}
 .er{display:grid;gap:8px;align-items:center;margin-bottom:6px}
 .er.f3{grid-template-columns:1fr 1.6fr 1.6fr 28px}
 .er.l3{grid-template-columns:1fr 1.3fr 1.3fr 28px}
 .er.c2{grid-template-columns:1.2fr 2fr 28px}
 .pw{font-family:Consolas,monospace;font-size:13px;letter-spacing:.03em}
 .ico{cursor:pointer;color:#8a8fa0;font-size:17px;background:none;border:none;padding:0}.ico:hover{color:#fff}
-.ch{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#161922;border:1px solid #23262f;font-size:13px;margin-bottom:6px;color:#e8e8ee}
+.ch{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#0c0e15cc;border:1px solid #1f2230;font-size:13px;margin-bottom:6px;color:#e8e8ee}
 .chbtn{background:none;border:1px solid #33374a;color:#c9c4ff;border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer;white-space:nowrap}
 .chbtn:hover{border-color:#8b7cf6;text-decoration:none}
 .lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.lockbox{background:#13151c;border:1px solid #23262f;border-radius:18px;padding:32px;width:380px;max-width:100%}
+.lock{background:radial-gradient(circle at 30% 20%,#2a1f5c55,transparent 50%),radial-gradient(circle at 75% 80%,#0f3a3a66,transparent 50%)}
+.lockbox{background:#10121a;border:1px solid #2d2a55;border-radius:20px;padding:32px;width:380px;max-width:100%;box-shadow:0 20px 60px #0008}
 .err{color:#ff8a8a;font-size:12px;min-height:16px;margin-top:8px}
 .note{background:#161922;border:1px solid #23262f;border-radius:10px;padding:12px;white-space:pre-wrap;font-size:13px;line-height:1.55}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#8b7cf6;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
@@ -96,10 +113,10 @@ select.inp{padding:0 8px}
 </div>
 
 <div id="app" class="wrap hide">
-  <div class="head">
-    <div style="display:flex;align-items:center;gap:12px">
-      <div class="logo"><i class="ti ti-shield-lock"></i></div>
-      <div><div style="font-size:20px;font-weight:600;color:#fff">Project vault</div><div class="muted" style="font-size:12px" id="subline"></div></div>
+  <div class="hero">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="hlogo"><i class="ti ti-shield-lock"></i></div>
+      <div><div style="font-size:21px;font-weight:600;color:#fff" id="greet">Project vault</div><div style="font-size:12px;color:#b9b4e6" id="subline"></div></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <div style="position:relative"><i class="ti ti-search muted" style="position:absolute;left:11px;top:10px"></i><input id="q" class="inp" placeholder="Search projects" style="width:190px;padding-left:32px;height:34px"></div>
@@ -132,10 +149,14 @@ select.inp{padding:0 8px}
 
 <script>
 const REPO="ajayladdha2003-del/project-vault", FILE="vault.enc.json";
-const STATUS={"Live":["#123524","#4fd18b"],"This PC":["#3a2c10","#f2bd4b"],"Building":["#1b2740","#76a9ff"],"Paused":["#2a2d36","#a6abbb"],"Account":["#24223a","#b3a8ff"]};
+const STATUS={"Live":["#123524","#4fd18b","●"],"This PC":["#3a2c10","#f2bd4b","◐"],"Building":["#1b2740","#76a9ff","◔"],"Paused":["#2a2d36","#a6abbb","○"],"Account":["#24223a","#b3a8ff","◆"]};
 const COLORS=["#8b7cf6","#25b06a","#3b9cf0","#f08a3c","#e2557a","#2bb8b0","#e0b43a","#3ecf8e","#c9d1d9","#ff7a59"];
 const ICONS=["ti-folder","ti-world","ti-brand-whatsapp","ti-chart-line","ti-shield-check","ti-checklist","ti-cloud-upload","ti-receipt","ti-plug-connected","ti-database","ti-robot","ti-shopping-cart","ti-building-store","ti-mail","ti-file-invoice","ti-users","ti-brand-github","ti-bolt","ti-device-mobile","ti-school"];
 const $=id=>document.getElementById(id);
+const PAIR={"#8b7cf6":"#5b8cff","#25b06a":"#2bb8b0","#3b9cf0":"#8b7cf6","#f08a3c":"#e2557a","#e2557a":"#ff7a59","#2bb8b0":"#3b9cf0","#e0b43a":"#f08a3c","#3ecf8e":"#2bb8b0","#c9d1d9":"#7d8295","#ff7a59":"#e0b43a"};
+const c2of=it=>it.c2||PAIR[it.c]||"#8b7cf6";
+const grad=it=>`linear-gradient(135deg,${it.c},${c2of(it)})`;
+const urlOf=(it,re)=>{const f=(it.fields||[]).find(f=>f[2]&&typeof f[2]==="object"&&f[2].url&&/^https?:/.test(f[2].url)&&(!re||re.test(f[1]+" "+f[2].url)));return f?f[2].url:null;};
 const enc=new TextEncoder(),dec=new TextDecoder();
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const b64=u=>{let s="";const a=new Uint8Array(u);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode(...a.subarray(i,i+0x8000));return btoa(s);};
@@ -187,7 +208,7 @@ window.addEventListener("beforeunload",e=>{if(DRAFT){e.preventDefault();e.return
 
 /* ---------- helpers ---------- */
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const tag=s=>{const c=STATUS[s]||STATUS.Paused;return `<span class="tag" style="background:${c[0]};color:${c[1]}">${esc(s)}</span>`};
+const tag=s=>{const c=STATUS[s]||STATUS.Paused;return `<span class="tag" style="background:${c[0]};color:${c[1]}">${c[2]} ${esc(s)}</span>`};
 function toast(m,bad,ms){const t=$("toast");t.textContent=m;t.className="toast"+(bad?" bad":"");t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,ms||2200);}
 function copyText(v){navigator.clipboard.writeText(v).then(()=>toast("Copied"),()=>toast("Couldn't copy",true));}
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -198,18 +219,30 @@ function fieldIcon(label){const l=label.toLowerCase();
 function tile(it){
   const q=$("q").value.trim().toLowerCase();
   if(q&&!(it.n+" "+it.d+" "+JSON.stringify(it.fields)).toLowerCase().includes(q))return"";
-  return `<div class="t ${it.id===sel?"sel":""}" data-id="${esc(it.id)}">
-   <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="ic" style="background:${esc(it.c)}22;color:${esc(it.c)}"><i class="ti ${esc(it.i)}"></i></div>${tag(it.s)}</div>
-   <div class="nm">${esc(it.n)}</div><div class="sb">${esc(it.d)}</div></div>`;
+  const L=it.logins||[], filled=L.filter(l=>l.p).length, ch=(it.chats||[]).length;
+  const site=urlOf(it,/^(?!.*github\.com)/), gh=urlOf(it,/github\.com/);
+  const on=it.id===sel?`border-color:${esc(it.c)};box-shadow:0 0 0 1px ${esc(it.c)}55,0 10px 28px ${esc(it.c)}25`:"";
+  return `<div class="t" data-id="${esc(it.id)}" style="${on}">
+   <div class="glow" style="background:radial-gradient(circle at 88% 0%,${esc(it.c)},transparent 62%)"></div><div class="topbar" style="background:linear-gradient(90deg,${esc(it.c)},${esc(c2of(it))})"></div>
+   <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="ic" style="background:${grad(it)}"><i class="ti ${esc(it.i)}"></i></div>${tag(it.s)}</div>
+   <div class="nm">${esc(it.n)}</div><div class="sb">${esc(it.d)}</div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:6px">
+     <div style="display:flex;gap:6px;flex-wrap:wrap">${L.length?`<span class="chip ${filled<L.length?"warn":""}" title="Passwords saved"><i class="ti ti-key"></i>${filled}/${L.length}</span>`:""}${ch?`<span class="chip" title="Chats and links"><i class="ti ti-messages"></i>${ch}</span>`:""}</div>
+     <div style="display:flex;gap:5px">${site?`<a class="qa" href="${esc(site)}" target="_blank" rel="noopener" title="Open site" data-stop><i class="ti ti-external-link"></i></a>`:""}${gh?`<a class="qa" href="${esc(gh)}" target="_blank" rel="noopener" title="GitHub" data-stop><i class="ti ti-brand-github"></i></a>`:""}</div>
+   </div></div>`;
 }
 function render(){
   const P=DATA.filter(x=>x.kind==="project");
-  const pw=DATA.reduce((a,it)=>a+(it.logins||[]).filter(l=>l.p).length,0);
-  $("subline").textContent=`${P.length} projects`+(updated?` · saved ${new Date(updated).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:"");
-  $("stats").innerHTML=[["Projects",P.length],["Live online",P.filter(p=>p.s==="Live").length],["Build chats",P.reduce((a,p)=>a+(p.chats||[]).length,0)],["Passwords saved",pw]]
-    .map(([k,v])=>`<div class="stat"><div class="muted" style="font-size:12px">${k}</div><div class="v">${v}</div></div>`).join("");
+  const pw=DATA.reduce((a,it)=>a+(it.logins||[]).filter(l=>l.p).length,0), pwAll=DATA.reduce((a,it)=>a+(it.logins||[]).length,0);
+  const A=DATA.filter(x=>x.kind==="account").length, h=new Date().getHours();
+  $("greet").textContent=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  $("subline").textContent=`${P.length} projects · ${A} accounts`+(updated?` · saved ${new Date(updated).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:"");
+  $("stats").innerHTML=[["Projects",P.length,"ti-folders","#8b7cf6","#a99cff"],["Live online",P.filter(p=>p.s==="Live").length,"ti-broadcast","#25b06a","#4fd18b"],
+     ["Build chats",P.reduce((a,p)=>a+(p.chats||[]).length,0),"ti-messages","#3b9cf0","#76b6ff"],["Passwords",`${pw} <span class="muted" style="font-size:12px;font-weight:400">of ${pwAll}</span>`,"ti-key","#f08a3c","#ffb06b"]]
+    .map(([k,v,i,c,t])=>`<div class="stat"><div class="sti" style="background:${c}22;color:${t}"><i class="ti ${i}"></i></div><div><div class="muted" style="font-size:12px">${k}</div><div class="v">${v}</div></div></div>`).join("");
   $("accGrid").innerHTML=DATA.filter(x=>x.kind==="account").map(tile).join("")+`<div class="t add" data-new="account"><i class="ti ti-plus" style="font-size:22px"></i>Add account</div>`;
   $("grid").innerHTML=P.map(tile).join("")+`<div class="t add" data-new="project"><i class="ti ti-plus" style="font-size:22px"></i>Add project</div>`;
+  document.querySelectorAll("[data-stop]").forEach(a=>a.addEventListener("click",e=>e.stopPropagation()));
   document.querySelectorAll(".t[data-id]").forEach(el=>el.onclick=()=>{if(!leaveDraft())return;sel=el.dataset.id;render();$("det").scrollIntoView({behavior:"smooth",block:"nearest"});});
   document.querySelectorAll(".t[data-new]").forEach(el=>el.onclick=()=>newItem(el.dataset.new));
   DRAFT?renderEdit():renderDetail();
@@ -222,19 +255,20 @@ function fieldVal(v){
 function renderDetail(){
   const it=DATA.find(x=>x.id===sel);if(!it){$("det").innerHTML="";return;}
   const L=it.logins||[],C=it.chats||[];
-  $("det").innerHTML=`
+  $("det").innerHTML=`<div class="tint" style="background:radial-gradient(circle at 0% 0%,${esc(it.c)},transparent 55%)"></div>
   <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap">
-    <div class="ic" style="width:50px;height:50px;font-size:26px;background:${esc(it.c)}22;color:${esc(it.c)}"><i class="ti ${esc(it.i)}"></i></div>
+    <div class="ic" style="width:54px;height:54px;font-size:27px;border-radius:15px;background:${grad(it)};box-shadow:0 6px 20px ${esc(it.c)}40"><i class="ti ${esc(it.i)}"></i></div>
     <div style="flex:1;min-width:160px"><div style="font-size:19px;font-weight:600;color:#fff">${esc(it.n)}</div><div class="sb">${esc(it.d)}</div></div>${tag(it.s)}
     <button class="btn" id="editBtn"><i class="ti ti-pencil"></i> Edit</button>
   </div>
   ${it.fields.length?`<div class="fields">${it.fields.map(([ic,l,v])=>`<div class="f"><div class="fl"><i class="ti ${esc(ic)}"></i>${esc(l)}</div><div class="fv">${fieldVal(v)}</div></div>`).join("")}</div>`:""}
   <div class="sec"><i class="ti ti-key"></i> Logins and passwords</div>
   ${L.length?L.map((x,k)=>`<div class="lr">
-     <span class="muted">${esc(x.l)}</span>
-     <span style="display:flex;gap:8px;align-items:center;min-width:0"><span style="word-break:break-all">${esc(x.u)||'<span class="muted">—</span>'}</span>${x.u?`<i class="ti ti-copy ico" data-cu="${k}" title="Copy user"></i>`:""}</span>
-     <span style="display:flex;gap:10px;align-items:center;justify-content:space-between">${x.p?`<span class="pw" id="pw${k}">••••••••••</span><span style="display:flex;gap:10px"><i class="ti ti-eye ico" data-show="${k}" title="Show"></i><i class="ti ti-copy ico" data-cp="${k}" title="Copy password"></i></span>`:`<span class="muted">Not added</span>`}</span>
-   </div>`).join(""):`<div class="muted" style="font-size:13px;margin-bottom:8px">No logins yet. Click Edit to add one.</div>`}
+     <div class="av" style="background:${k%2?esc(c2of(it)):esc(it.c)}">${esc(((x.u||x.l||"?").trim()[0]||"?").toUpperCase())}</div>
+     <span style="flex:1;min-width:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#fff;font-weight:600;word-break:break-all">${esc(x.u)||'<span class="muted" style="font-weight:400">no user</span>'}</b>${x.u?`<i class="ti ti-copy ico" style="font-size:14px" data-cu="${k}" title="Copy user"></i>`:""}<span class="muted">· ${esc(x.l)||"Login"}</span></span>
+     ${x.p?`<span class="pw" id="pw${k}" style="color:#c9cbd6">••••••••••</span><i class="ti ti-eye ico" data-show="${k}" title="Show"></i><i class="ti ti-copy ico" data-cp="${k}" title="Copy password"></i>`
+          :`<button class="addpw" data-addpw>+ Add password</button>`}
+   </div>`).join(""):`<div class="muted" style="font-size:13px;margin-bottom:8px">No logins yet. <button class="addpw" data-addpw>+ Add one</button></div>`}
   ${it.note?`<div class="sec" style="margin-top:18px"><i class="ti ti-notes"></i> Notes</div><div class="note">${esc(it.note)}</div>`:""}
   <div class="sec" style="margin-top:18px"><i class="ti ti-messages"></i> Build chats and links</div>
   ${C.length?C.map((c,k)=>{
@@ -249,6 +283,7 @@ function renderDetail(){
    :`<div class="muted" style="font-size:13px">No chats linked yet.</div>`}`;
   const d=$("det");
   $("editBtn").onclick=()=>startEdit(it.id);
+  d.querySelectorAll("[data-addpw]").forEach(e=>e.onclick=()=>{startEdit(it.id);$("det").scrollIntoView({behavior:"smooth",block:"start"});});
   d.querySelectorAll("[data-show]").forEach(e=>e.onclick=()=>{const k=e.dataset.show,s=$("pw"+k);s.textContent=s.textContent.startsWith("•")?L[k].p:"••••••••••";});
   d.querySelectorAll("[data-cp]").forEach(e=>e.onclick=()=>copyText(L[e.dataset.cp].p));
   d.querySelectorAll("[data-cu]").forEach(e=>e.onclick=()=>copyText(L[e.dataset.cu].u));
