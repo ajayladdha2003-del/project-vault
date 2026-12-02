@@ -1,14 +1,20 @@
-"""Lock the private vault data (and its chats) with the master password and publish it.
+"""Add build chats (and PDFs) to the vault from this PC, then publish.
 
-Reads   ~/.secrets/project-vault-data.json      private project data + passwords (never uploaded)
-        ~/.secrets/project-vault-chats/*.json   cleaned chats made by make_chats.py
-        the chat PDFs listed in the data file
-Writes  vault.enc.json and chats/*.bin next to this script (all encrypted), then git commit + push.
+The live vault (vault.enc.json) is the master copy - projects, logins and passwords are
+edited in the vault page itself. This script only:
+  1. pulls the latest vault from GitHub (so web edits are kept),
+  2. adds chats queued in  ~/.secrets/project-vault-pending.json,
+  3. locks any new or changed chat/PDF files into chats/*.bin,
+  4. commits and pushes.
 
 Usage:
-  py -3.11 lock_and_push.py                 normal update (asks for the current master password)
-  py -3.11 lock_and_push.py --new-password  set or change the master password
-  py -3.11 lock_and_push.py --no-push       lock only, don't push
+  py -3.11 lock_and_push.py                 normal run (asks for the master password)
+  py -3.11 lock_and_push.py --new-password  change the master password (re-locks everything)
+  py -3.11 lock_and_push.py --no-push       don't pull or push (testing)
+
+Pending file format:
+  {"add_chats": [{"project": "<project id or name>", "t": "Title", "src": "chat:<key>" or "pdf:<path under home>",
+                  "h": "claude://... (optional)"}]}
 """
 import base64, datetime, getpass, hashlib, json, os, subprocess, sys
 from pathlib import Path
@@ -18,86 +24,116 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 HERE = Path(__file__).resolve().parent
 SECRETS = Path.home() / ".secrets"
-DATA = SECRETS / "project-vault-data.json"
+LEGACY = SECRETS / "project-vault-data.json"       # only used to create the very first vault / recover chat sources
+PENDING = SECRETS / "project-vault-pending.json"
 CHAT_SRC = SECRETS / "project-vault-chats"
-STATE = CHAT_SRC / ".lockstate.json"          # remembers which chat files are already locked
+STATE = CHAT_SRC / ".lockstate.json"
 OUT = HERE / "vault.enc.json"
 CHAT_OUT = HERE / "chats"
 ITER = 600_000
 
 b64 = lambda b: base64.b64encode(b).decode()
+enc_name = lambda src: hashlib.sha256(src.encode()).hexdigest()[:20]
 
 
-def key_for(pw: str, salt: bytes, iters: int) -> bytes:
+def key_for(pw, salt, iters):
     return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=iters).derive(pw.encode())
 
 
-def open_existing(pw: str):
-    """Return (key, salt) if pw opens the current vault, else None."""
-    b = json.loads(OUT.read_text(encoding="utf-8"))
-    salt = base64.b64decode(b["salt"])
-    key = key_for(pw, salt, b["iter"])
-    try:
-        AESGCM(key).decrypt(base64.b64decode(b["iv"]), base64.b64decode(b["ct"]), None)
-    except Exception:
-        return None
-    return key, salt, b["iter"]
+def git(*a, check=True):
+    return subprocess.run(["git", "-C", str(HERE), *a], check=check)
 
 
-def source_bytes(src: str) -> bytes:
+def source_bytes(src):
     kind, ref = src.split(":", 1)
-    if kind == "chat":
-        return (CHAT_SRC / f"{ref}.json").read_bytes()
-    if kind == "pdf":
-        return (Path.home() / ref).read_bytes()
-    raise ValueError(src)
+    return (CHAT_SRC / f"{ref}.json").read_bytes() if kind == "chat" else (Path.home() / ref).read_bytes()
+
+
+def ask_new_password():
+    print("Choose the master password. Use 4-5 random words, 16+ characters, not used anywhere else.")
+    pw = getpass.getpass("Master password: ")
+    if len(pw) < 16:
+        sys.exit("Too short - use at least 16 characters. Nothing was changed.")
+    if pw != getpass.getpass("Type it again:   "):
+        sys.exit("The two didn't match. Nothing was changed.")
+    return pw
 
 
 def main():
     args = set(sys.argv[1:])
-    if not DATA.exists():
-        sys.exit(f"Private data file not found: {DATA}")
-    try:
-        data = json.loads(DATA.read_text(encoding="utf-8"))
-        assert isinstance(data.get("items"), list)
-    except Exception as e:
-        sys.exit(f"The private data file has a mistake (check commas and quotes): {e}")
+    push = "--no-push" not in args
+    if push and OUT.exists():
+        print("Getting the latest vault from GitHub...")
+        git("pull", "-q", "--rebase")
 
-    if "--new-password" in args or not OUT.exists():
-        print("Choose the master password. Use 4-5 random words, 16+ characters, not used anywhere else.")
-        pw = getpass.getpass("Master password: ")
-        if len(pw) < 16:
-            sys.exit("Too short - use at least 16 characters. Nothing was changed.")
-        if pw != getpass.getpass("Type it again:   "):
-            sys.exit("The two didn't match. Nothing was changed.")
+    # ---- open the vault ----
+    if not OUT.exists():
+        if not LEGACY.exists():
+            sys.exit("No vault yet and no starting data file.")
+        vault = {"items": json.loads(LEGACY.read_text(encoding="utf-8"))["items"], "settings": {}}
+        pw = ask_new_password()
         salt, iters = os.urandom(16), ITER
-        print("Locking...")
-        key = key_for(pw, salt, iters)
     else:
-        pw = getpass.getpass("Master password: ")
+        blob = json.loads(OUT.read_text(encoding="utf-8"))
+        pw = getpass.getpass("Current master password: ")
         print("Checking...")
-        got = open_existing(pw)
-        if not got:
-            sys.exit("Wrong master password. Nothing was changed.\n(To change it, run with --new-password.)")
-        key, salt, iters = got
-    aes = AESGCM(key)
+        salt, iters = base64.b64decode(blob["salt"]), blob["iter"]
+        try:
+            vault = json.loads(AESGCM(key_for(pw, salt, iters)).decrypt(
+                base64.b64decode(blob["iv"]), base64.b64decode(blob["ct"]), None))
+        except Exception:
+            sys.exit("Wrong master password. Nothing was changed.")
+        if "--new-password" in args:
+            pw = ask_new_password()
+            salt, iters = os.urandom(16), ITER
+    vault.setdefault("settings", {})
+    items = vault["items"]
+    aes = AESGCM(key_for(pw, salt, iters))
+    salt_id = b64(salt)
 
-    # ---- lock chats and PDFs (only the ones that changed) ----
+    # ---- recover chat sources for chats locked by the first version ----
+    if LEGACY.exists():
+        by_hash = {}
+        for it in json.loads(LEGACY.read_text(encoding="utf-8"))["items"]:
+            for c in it.get("chats", []):
+                if c.get("src"):
+                    by_hash[enc_name(c["src"])] = c["src"]
+        for it in items:
+            for c in it.get("chats", []):
+                if c.get("enc") and not c.get("src") and c["enc"] in by_hash:
+                    c["src"] = by_hash[c["enc"]]
+
+    # ---- add queued chats ----
+    added = 0
+    if PENDING.exists():
+        for p in json.loads(PENDING.read_text(encoding="utf-8")).get("add_chats", []):
+            it = next((x for x in items if x["id"] == p["project"] or x["n"].lower() == str(p["project"]).lower()), None)
+            if not it:
+                print(f"  Skipped - no project called {p['project']!r}")
+                continue
+            if any(c.get("src") == p["src"] for c in it.setdefault("chats", [])):
+                continue
+            it["chats"].append({k: v for k, v in {"t": p["t"], "k": "chat", "src": p["src"], "h": p.get("h")}.items() if v})
+            added += 1
+
+    # ---- lock chat / PDF files (only new or changed ones) ----
     CHAT_OUT.mkdir(exist_ok=True)
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    salt_id = b64(salt)
     used, made, missing = set(), 0, []
-    items = json.loads(json.dumps(data["items"]))      # copy; 'src' is removed before publishing
     for it in items:
         for c in it.get("chats", []):
-            src = c.pop("src", None)
+            src = c.get("src")
             if not src:
+                if c.get("enc"):
+                    used.add(c["enc"])          # locked earlier, source unknown - keep the file as it is
                 continue
-            name = hashlib.sha256(src.encode()).hexdigest()[:20]
+            name = enc_name(src)
             try:
                 raw = source_bytes(src)
             except FileNotFoundError:
                 missing.append(src)
+                if c.get("enc"):
+                    used.add(c["enc"])
                 continue
             digest = hashlib.sha256(raw).hexdigest()
             c["enc"], c["type"] = name, src.split(":", 1)[0]
@@ -109,33 +145,33 @@ def main():
             (CHAT_OUT / f"{name}.bin").write_bytes(iv + aes.encrypt(iv, raw, None))
             state[name] = {"sha": digest, "salt": salt_id}
             made += 1
-    for f in CHAT_OUT.glob("*.bin"):                   # drop chats no longer listed
+    for f in CHAT_OUT.glob("*.bin"):
         if f.stem not in used:
             f.unlink()
             state.pop(f.stem, None)
     STATE.write_text(json.dumps(state), encoding="utf-8")
 
-    # ---- lock the main vault ----
+    # ---- write the vault ----
     iv = os.urandom(12)
-    ct = aes.encrypt(iv, json.dumps({"items": items}, ensure_ascii=False).encode(), None)
-    now = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    ct = aes.encrypt(iv, json.dumps(vault, ensure_ascii=False).encode(), None)
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     OUT.write_text(json.dumps({"v": 1, "iter": iters, "salt": salt_id, "iv": b64(iv), "ct": b64(ct), "updated": now}), encoding="utf-8")
-    n_pw = sum(1 for it in items for l in it.get("logins", []) if l.get("p"))
-    print(f"Locked {len(items)} items, {n_pw} passwords, {len(used)} chats ({made} newly locked).")
+    print(f"Vault: {len(items)} items, {len(used)} locked chats ({added} new, {made} files re-locked).")
     for m in missing:
-        print(f"  Skipped (file not found): {m}")
+        print(f"  Not found on this PC (kept as before): {m}")
 
-    if "--no-push" in args:
+    if PENDING.exists() and added:
+        PENDING.rename(PENDING.with_name(f"project-vault-pending.done-{now[:10]}-{os.getpid()}.json"))
+    if not push:
         return
-    git = lambda *a: subprocess.run(["git", "-C", str(HERE), *a], check=True)
     git("add", "-A", "vault.enc.json", "chats")
     if subprocess.run(["git", "-C", str(HERE), "diff", "--cached", "--quiet"]).returncode == 0:
         print("No change to publish.")
         return
-    git("commit", "-q", "-m", f"Update vault {now[:16]}")
+    git("commit", "-q", "-m", f"Add chats {now[:16]}")
     print("Uploading...")
     git("push", "-q")
-    print("Published. The live page shows it within about a minute.")
+    print("Published. Open the vault link to see it.")
 
 
 if __name__ == "__main__":

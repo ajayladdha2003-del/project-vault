@@ -11,23 +11,30 @@
 body{margin:0;background:#0b0d12;color:#e8e8ee;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px}
 .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
 a{color:#a99cff;text-decoration:none}a:hover{text-decoration:underline}
-button,input{font-family:inherit;font-size:13px}
-.btn{background:#1d2029;border:1px solid #33374a;color:#e8e8ee;border-radius:8px;height:34px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button,input,select,textarea{font-family:inherit;font-size:13px}
+.btn{background:#1d2029;border:1px solid #33374a;color:#e8e8ee;border-radius:8px;height:34px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn:hover{border-color:#5a5f75}
+.btn:disabled{opacity:.6;cursor:default}
 .btn.pri{background:#8b7cf6;border-color:#8b7cf6;color:#fff}
-.inp{background:#12141b;border:1px solid #2c3040;color:#f2f2f6;border-radius:8px;height:38px;padding:0 12px;width:100%}
+.btn.danger{color:#ff9a9a;border-color:#5a2a30}
+.btn.sm{height:28px;padding:0 9px;font-size:12px}
+.inp{background:#12141b;border:1px solid #2c3040;color:#f2f2f6;border-radius:8px;height:36px;padding:0 11px;width:100%}
 .inp:focus{outline:none;border-color:#8b7cf6}
+textarea.inp{height:auto;padding:9px 11px;resize:vertical;line-height:1.5}
+select.inp{padding:0 8px}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
 .logo{width:40px;height:40px;border-radius:11px;background:#8b7cf6;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px}
 .muted{color:#8a8fa0}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
 .stat{background:#13151c;border:1px solid #23262f;border-radius:12px;padding:14px 16px}
 .stat .v{font-size:24px;font-weight:600;color:#fff;margin-top:2px}
-.sec{font-size:12px;color:#8a8fa0;text-transform:uppercase;letter-spacing:.06em;margin:4px 0 10px}
+.sec{font-size:12px;color:#8a8fa0;text-transform:uppercase;letter-spacing:.06em;margin:4px 0 10px;display:flex;align-items:center;gap:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:22px}
 .t{border-radius:14px;padding:16px;cursor:pointer;border:1px solid #23262f;background:#151821;transition:border-color .15s,transform .15s}
 .t:hover{border-color:#4a4f5e;transform:translateY(-1px)}
 .t.sel{border-color:#8b7cf6;background:#171a26}
+.t.add{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8a8fa0;min-height:126px;gap:8px}
+.t.add:hover{color:#c9c4ff;border-color:#8b7cf6}
 .ic{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
 .nm{font-size:15px;font-weight:600;color:#f2f2f6;margin-top:12px}
 .sb{font-size:12px;color:#8a8fa0;margin-top:3px}
@@ -38,29 +45,40 @@ button,input{font-family:inherit;font-size:13px}
 .fl{font-size:11px;color:#8a8fa0;margin-bottom:5px;display:flex;align-items:center;gap:5px}
 .fv{font-size:13px;color:#f2f2f6;word-break:break-word;line-height:1.5}
 .lr{display:grid;grid-template-columns:1fr 1.3fr 1.4fr;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;background:#161922;border:1px solid #23262f;margin-bottom:6px;font-size:13px}
+.er{display:grid;gap:8px;align-items:center;margin-bottom:6px}
+.er.f3{grid-template-columns:1fr 1.6fr 1.6fr 28px}
+.er.l3{grid-template-columns:1fr 1.3fr 1.3fr 28px}
+.er.c2{grid-template-columns:1.2fr 2fr 28px}
 .pw{font-family:Consolas,monospace;font-size:13px;letter-spacing:.03em}
-.ico{cursor:pointer;color:#8a8fa0;font-size:17px}.ico:hover{color:#fff}
+.ico{cursor:pointer;color:#8a8fa0;font-size:17px;background:none;border:none;padding:0}.ico:hover{color:#fff}
 .ch{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#161922;border:1px solid #23262f;font-size:13px;margin-bottom:6px;color:#e8e8ee}
-a.ch:hover{border-color:#4a4f5e;text-decoration:none}
+.chbtn{background:none;border:1px solid #33374a;color:#c9c4ff;border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer;white-space:nowrap}
+.chbtn:hover{border-color:#8b7cf6;text-decoration:none}
 .lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .lockbox{background:#13151c;border:1px solid #23262f;border-radius:18px;padding:32px;width:380px;max-width:100%}
 .err{color:#ff8a8a;font-size:12px;min-height:16px;margin-top:8px}
 .note{background:#161922;border:1px solid #23262f;border-radius:10px;padding:12px;white-space:pre-wrap;font-size:13px;line-height:1.55}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#8b7cf6;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#8b7cf6;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
+.toast.bad{background:#b54848}
 .hide{display:none!important}
+.sw{width:24px;height:24px;border-radius:7px;cursor:pointer;border:2px solid transparent}
+.sw.on{border-color:#fff}
+.icp{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border:1px solid #23262f;background:#161922;color:#a6abbb}
+.icp.on{border-color:#8b7cf6;color:#fff}
+.lab{font-size:11px;color:#8a8fa0;margin:0 0 4px}
+.bar{position:sticky;bottom:0;background:#11131aee;border-top:1px solid #23262f;margin:18px -20px -20px;padding:12px 20px;border-radius:0 0 16px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;backdrop-filter:blur(4px)}
+.panel{background:#13151c;border:1px solid #33374a;border-radius:14px;padding:18px;margin-bottom:18px}
+.panel ol{margin:8px 0 12px 18px;padding:0;line-height:1.8;font-size:13px}
 .rd{max-width:860px;margin:0 auto}
 .msg{margin:10px 0;display:flex}
-.msg .b{padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.6;max-width:88%;word-wrap:break-word;overflow-wrap:anywhere}
+.msg .b{padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.6;max-width:88%;overflow-wrap:anywhere}
 .msg.u{justify-content:flex-end}.msg.u .b{background:#2a2550;border:1px solid #3d3670;color:#f2f0ff}
 .msg.a .b{background:#151821;border:1px solid #23262f}
 .msg.t{margin:4px 0}.msg.t .b{background:none;border:none;padding:2px 14px;color:#7d8295;font-size:12px;font-family:Consolas,monospace;white-space:pre-wrap}
 .b code{background:#0d0f14;border:1px solid #262a36;border-radius:4px;padding:0 4px;font-size:12.5px}
 .b pre{background:#0d0f14;border:1px solid #262a36;border-radius:8px;padding:10px;overflow-x:auto;font-size:12.5px;white-space:pre}
-.b table{border-collapse:collapse;font-size:12.5px;margin:6px 0;display:block;overflow-x:auto}.b td,.b th{border:1px solid #2c3040;padding:3px 8px}
-.ts{font-size:11px;color:#5d6273;margin:0 4px}
-.chbtn{background:none;border:1px solid #33374a;color:#c9c4ff;border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer;white-space:nowrap}
-.chbtn:hover{border-color:#8b7cf6}
-@media(max-width:800px){.wrap{padding:18px 14px 40px}.stats{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:1fr}.lr{grid-template-columns:1fr}}
+.b table{border-collapse:collapse;font-size:12.5px;margin:6px 0;display:block;overflow-x:auto}.b td{border:1px solid #2c3040;padding:3px 8px}
+@media(max-width:800px){.wrap{padding:18px 14px 40px}.stats{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:1fr}.lr{grid-template-columns:1fr}.er.f3,.er.l3,.er.c2{grid-template-columns:1fr 28px}.er>*:not(:last-child){grid-column:1}.er>*:last-child{grid-column:2;grid-row:1}}
 </style>
 </head>
 <body>
@@ -84,10 +102,13 @@ a.ch:hover{border-color:#4a4f5e;text-decoration:none}
       <div><div style="font-size:20px;font-weight:600;color:#fff">Project vault</div><div class="muted" style="font-size:12px" id="subline"></div></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <div style="position:relative"><i class="ti ti-search muted" style="position:absolute;left:11px;top:10px"></i><input id="q" class="inp" placeholder="Search projects" style="width:200px;padding-left:32px;height:34px"></div>
+      <div style="position:relative"><i class="ti ti-search muted" style="position:absolute;left:11px;top:10px"></i><input id="q" class="inp" placeholder="Search projects" style="width:190px;padding-left:32px;height:34px"></div>
+      <button class="btn pri" id="newBtn"><i class="ti ti-plus"></i> New project</button>
+      <button class="btn" id="setBtn" title="Saving settings"><i class="ti ti-settings"></i></button>
       <button class="btn" id="lockBtn"><i class="ti ti-lock"></i> Lock</button>
     </div>
   </div>
+  <div id="ghPanel" class="panel hide"></div>
   <div class="stats" id="stats"></div>
   <div class="sec">Accounts</div>
   <div class="grid" id="accGrid"></div>
@@ -110,45 +131,70 @@ a.ch:hover{border-color:#4a4f5e;text-decoration:none}
 <div class="toast" id="toast"></div>
 
 <script>
+const REPO="ajayladdha2003-del/project-vault", FILE="vault.enc.json";
 const STATUS={"Live":["#123524","#4fd18b"],"This PC":["#3a2c10","#f2bd4b"],"Building":["#1b2740","#76a9ff"],"Paused":["#2a2d36","#a6abbb"],"Account":["#24223a","#b3a8ff"]};
+const COLORS=["#8b7cf6","#25b06a","#3b9cf0","#f08a3c","#e2557a","#2bb8b0","#e0b43a","#3ecf8e","#c9d1d9","#ff7a59"];
+const ICONS=["ti-folder","ti-world","ti-brand-whatsapp","ti-chart-line","ti-shield-check","ti-checklist","ti-cloud-upload","ti-receipt","ti-plug-connected","ti-database","ti-robot","ti-shopping-cart","ti-building-store","ti-mail","ti-file-invoice","ti-users","ti-brand-github","ti-bolt","ti-device-mobile","ti-school"];
 const $=id=>document.getElementById(id);
 const enc=new TextEncoder(),dec=new TextDecoder();
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let DATA=null,updated="",sel=null,KEY=null,CHAT=null;
+const b64=u=>{let s="";const a=new Uint8Array(u);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode(...a.subarray(i,i+0x8000));return btoa(s);};
+const b64utf8=s=>b64(enc.encode(s));
+let V=null,DATA=null,META=null,updated="",sel=null,KEY=null,CHAT=null,DRAFT=null,BUSY=false;
 
+/* ---------- unlock ---------- */
+async function loadBlob(){
+  // Fresh copy straight from the repo (Pages can lag ~1 min after a save); Pages copy as fallback.
+  try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}?t=${Date.now()}`,{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"});
+      if(r.ok)return await r.json();}catch(_){}
+  const r=await fetch(FILE+"?"+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw new Error("nofile");
+  return r.json();
+}
 async function unlock(){
   const pw=$("mp").value;
   if(!pw){$("lockErr").textContent="Enter the master password";return;}
   $("unlockBtn").textContent="Unlocking…";
   try{
-    const r=await fetch("vault.enc.json?"+Date.now(),{cache:"no-store"});
-    if(!r.ok)throw new Error("nofile");
-    const b=await r.json();
+    const b=await loadBlob();
     const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
-    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:unb64(b.salt),iterations:b.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:unb64(b.salt),iterations:b.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
     let pt;
     try{pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(b.iv)},key,unb64(b.ct));}catch(_){throw new Error("wrong");}
-    DATA=JSON.parse(dec.decode(pt)).items; updated=b.updated||""; KEY=key;
+    V=JSON.parse(dec.decode(pt)); V.settings=V.settings||{}; DATA=V.items;
+    META={salt:b.salt,iter:b.iter}; updated=b.updated||""; KEY=key;
   }catch(e){
     $("lockErr").textContent=e.message==="wrong"?"Wrong password":e.message==="nofile"?"The vault hasn't been published yet":"Couldn't open the vault";
     $("unlockBtn").textContent="Unlock";return;
   }
   $("mp").value="";$("unlockBtn").textContent="Unlock";$("lockErr").textContent="";
-  sel=(DATA.find(x=>x.kind==="project")||DATA[0]).id;
+  sel=(DATA.find(x=>x.kind==="project")||DATA[0]).id;DRAFT=null;
   $("lockScreen").classList.add("hide");$("app").classList.remove("hide");render();resetIdle();
 }
 $("unlockBtn").onclick=unlock;
 $("mp").addEventListener("keydown",e=>{$("lockErr").textContent="";if(e.key==="Enter")unlock();});
-function lock(){DATA=null;KEY=null;CHAT=null;$("rdBody").innerHTML="";$("reader").classList.add("hide");$("det").innerHTML="";$("grid").innerHTML="";$("accGrid").innerHTML="";$("app").classList.add("hide");$("lockScreen").classList.remove("hide");setTimeout(()=>$("mp").focus(),50);}
-$("lockBtn").onclick=lock;
-let idle;function resetIdle(){clearTimeout(idle);idle=setTimeout(()=>{if(DATA)lock();},10*60*1000);}
+function lock(force){
+  if(DRAFT&&!force&&!confirm("You have unsaved changes. Lock anyway and lose them?"))return;
+  V=DATA=KEY=CHAT=DRAFT=META=null;
+  ["rdBody","det","grid","accGrid","ghPanel"].forEach(i=>$(i).innerHTML="");$("ghPanel").classList.add("hide");
+  $("reader").classList.add("hide");$("app").classList.add("hide");$("lockScreen").classList.remove("hide");setTimeout(()=>$("mp").focus(),50);
+}
+$("lockBtn").onclick=()=>lock(false);
+let idle;function resetIdle(){clearTimeout(idle);idle=setTimeout(()=>{if(KEY&&!BUSY)lock(true);},(DRAFT?30:10)*60*1000);}
 ["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,resetIdle));
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&DATA){clearTimeout(idle);idle=setTimeout(()=>{if(DATA)lock();},2*60*1000);}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&KEY&&!DRAFT){clearTimeout(idle);idle=setTimeout(()=>{if(KEY&&!BUSY)lock(true);},2*60*1000);}});
+window.addEventListener("beforeunload",e=>{if(DRAFT){e.preventDefault();e.returnValue="";}});
 
+/* ---------- helpers ---------- */
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tag=s=>{const c=STATUS[s]||STATUS.Paused;return `<span class="tag" style="background:${c[0]};color:${c[1]}">${esc(s)}</span>`};
-function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1800);}
-function copyText(v){navigator.clipboard.writeText(v).then(()=>toast("Copied"),()=>toast("Couldn't copy"));}
+function toast(m,bad,ms){const t=$("toast");t.textContent=m;t.className="toast"+(bad?" bad":"");t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,ms||2200);}
+function copyText(v){navigator.clipboard.writeText(v).then(()=>toast("Copied"),()=>toast("Couldn't copy",true));}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function fieldIcon(label){const l=label.toLowerCase();
+  return /google/.test(l)?"ti-brand-google":/github/.test(l)?"ti-brand-github":/supabase/.test(l)?"ti-bolt":/folder/.test(l)?"ti-folder":/login|sign/.test(l)?"ti-login":/url|link|site|app|page/.test(l)?"ti-world":/vercel|host/.test(l)?"ti-cloud":/key|secret/.test(l)?"ti-key":/mail/.test(l)?"ti-mail":/phone|whatsapp/.test(l)?"ti-phone":"ti-info-circle";}
+
+/* ---------- view ---------- */
 function tile(it){
   const q=$("q").value.trim().toLowerCase();
   if(q&&!(it.n+" "+it.d+" "+JSON.stringify(it.fields)).toLowerCase().includes(q))return"";
@@ -159,52 +205,203 @@ function tile(it){
 function render(){
   const P=DATA.filter(x=>x.kind==="project");
   const pw=DATA.reduce((a,it)=>a+(it.logins||[]).filter(l=>l.p).length,0);
-  $("subline").textContent=`${P.length} projects`+(updated?` · updated ${new Date(updated).toLocaleString()}`:"");
-  $("stats").innerHTML=[["Projects",P.length],["Live online",P.filter(p=>p.s==="Live").length],["Build chats",P.reduce((a,p)=>a+p.chats.length,0)],["Passwords saved",pw]]
+  $("subline").textContent=`${P.length} projects`+(updated?` · saved ${new Date(updated).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:"");
+  $("stats").innerHTML=[["Projects",P.length],["Live online",P.filter(p=>p.s==="Live").length],["Build chats",P.reduce((a,p)=>a+(p.chats||[]).length,0)],["Passwords saved",pw]]
     .map(([k,v])=>`<div class="stat"><div class="muted" style="font-size:12px">${k}</div><div class="v">${v}</div></div>`).join("");
-  $("accGrid").innerHTML=DATA.filter(x=>x.kind==="account").map(tile).join("");
-  $("grid").innerHTML=P.map(tile).join("")||`<div class="muted">No project matches</div>`;
-  document.querySelectorAll(".t").forEach(el=>el.onclick=()=>{sel=el.dataset.id;render();$("det").scrollIntoView({behavior:"smooth",block:"nearest"});});
-  renderDetail();
+  $("accGrid").innerHTML=DATA.filter(x=>x.kind==="account").map(tile).join("")+`<div class="t add" data-new="account"><i class="ti ti-plus" style="font-size:22px"></i>Add account</div>`;
+  $("grid").innerHTML=P.map(tile).join("")+`<div class="t add" data-new="project"><i class="ti ti-plus" style="font-size:22px"></i>Add project</div>`;
+  document.querySelectorAll(".t[data-id]").forEach(el=>el.onclick=()=>{if(!leaveDraft())return;sel=el.dataset.id;render();$("det").scrollIntoView({behavior:"smooth",block:"nearest"});});
+  document.querySelectorAll(".t[data-new]").forEach(el=>el.onclick=()=>newItem(el.dataset.new));
+  DRAFT?renderEdit():renderDetail();
 }
+function leaveDraft(){if(!DRAFT)return true;if(!confirm("Discard your unsaved changes?"))return false;DRAFT=null;return true;}
 function fieldVal(v){
   if(v&&typeof v==="object"){const t=v.t||v.url.replace(/^https?:\/\//,"").replace(/\/$/,"");return `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(t)} <i class="ti ti-external-link" style="font-size:12px"></i></a>`;}
   return esc(v);
 }
 function renderDetail(){
-  const it=DATA.find(x=>x.id===sel);if(!it)return;
-  const L=it.logins||[];
+  const it=DATA.find(x=>x.id===sel);if(!it){$("det").innerHTML="";return;}
+  const L=it.logins||[],C=it.chats||[];
   $("det").innerHTML=`
-  <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap">
     <div class="ic" style="width:50px;height:50px;font-size:26px;background:${esc(it.c)}22;color:${esc(it.c)}"><i class="ti ${esc(it.i)}"></i></div>
-    <div style="flex:1"><div style="font-size:19px;font-weight:600;color:#fff">${esc(it.n)}</div><div class="sb">${esc(it.d)}</div></div>${tag(it.s)}
+    <div style="flex:1;min-width:160px"><div style="font-size:19px;font-weight:600;color:#fff">${esc(it.n)}</div><div class="sb">${esc(it.d)}</div></div>${tag(it.s)}
+    <button class="btn" id="editBtn"><i class="ti ti-pencil"></i> Edit</button>
   </div>
-  <div class="fields">${it.fields.map(([ic,l,v])=>`<div class="f"><div class="fl"><i class="ti ${esc(ic)}"></i>${esc(l)}</div><div class="fv">${fieldVal(v)}</div></div>`).join("")}</div>
+  ${it.fields.length?`<div class="fields">${it.fields.map(([ic,l,v])=>`<div class="f"><div class="fl"><i class="ti ${esc(ic)}"></i>${esc(l)}</div><div class="fv">${fieldVal(v)}</div></div>`).join("")}</div>`:""}
   <div class="sec"><i class="ti ti-key"></i> Logins and passwords</div>
   ${L.length?L.map((x,k)=>`<div class="lr">
      <span class="muted">${esc(x.l)}</span>
      <span style="display:flex;gap:8px;align-items:center;min-width:0"><span style="word-break:break-all">${esc(x.u)||'<span class="muted">—</span>'}</span>${x.u?`<i class="ti ti-copy ico" data-cu="${k}" title="Copy user"></i>`:""}</span>
      <span style="display:flex;gap:10px;align-items:center;justify-content:space-between">${x.p?`<span class="pw" id="pw${k}">••••••••••</span><span style="display:flex;gap:10px"><i class="ti ti-eye ico" data-show="${k}" title="Show"></i><i class="ti ti-copy ico" data-cp="${k}" title="Copy password"></i></span>`:`<span class="muted">Not added</span>`}</span>
-   </div>`).join(""):`<div class="muted" style="font-size:13px;margin-bottom:8px">No separate logins.</div>`}
+   </div>`).join(""):`<div class="muted" style="font-size:13px;margin-bottom:8px">No logins yet. Click Edit to add one.</div>`}
   ${it.note?`<div class="sec" style="margin-top:18px"><i class="ti ti-notes"></i> Notes</div><div class="note">${esc(it.note)}</div>`:""}
-  <div class="sec" style="margin-top:18px"><i class="ti ti-messages"></i> Build chats</div>
-  ${it.chats.length?it.chats.map((c,k)=>{
-     const ic=c.type==="pdf"?"ti-file-type-pdf":c.enc?"ti-message-circle":"ti-file-zip";
+  <div class="sec" style="margin-top:18px"><i class="ti ti-messages"></i> Build chats and links</div>
+  ${C.length?C.map((c,k)=>{
+     const isLink=c.k==="link";
+     const ic=isLink?"ti-link":c.type==="pdf"?"ti-file-type-pdf":c.enc?"ti-message-circle":"ti-file-zip";
      const btns=(c.enc?`<button class="chbtn" data-read="${k}">${c.type==="pdf"?"Open PDF":"Read chat"}</button>`:"")
-       +(c.h&&c.h.startsWith("claude://")?`<a class="chbtn" href="${esc(c.h)}" title="Works only on the PC where the chat was made">Open in Claude app</a>`:"")
-       +(!c.enc&&c.h&&!c.h.startsWith("claude://")?`<i class="ti ti-copy ico" data-cf="${k}" title="Copy file path"></i>`:"");
-     const sub=c.enc?"":(c.h&&!c.h.startsWith("claude://")?`<div class="muted" style="font-size:11px;word-break:break-all">On this PC: ${esc(c.h)}</div>`:"");
+       +(isLink?`<a class="chbtn" href="${esc(c.h)}" target="_blank" rel="noopener">Open</a>`:"")
+       +(!isLink&&c.h&&c.h.startsWith("claude://")?`<a class="chbtn" href="${esc(c.h)}" title="Works only on the PC where the chat was made">Open in Claude app</a>`:"")
+       +(!c.enc&&!isLink&&c.h&&!c.h.startsWith("claude://")?`<i class="ti ti-copy ico" data-cf="${k}" title="Copy file path"></i>`:"");
+     const sub=isLink?`<div class="muted" style="font-size:11px;word-break:break-all">${esc(c.h)}</div>`:(!c.enc&&c.h&&!c.h.startsWith("claude://")?`<div class="muted" style="font-size:11px;word-break:break-all">On this PC: ${esc(c.h)}</div>`:"");
      return `<div class="ch"><i class="ti ${ic}" style="color:${esc(it.c)};font-size:18px"></i><span style="flex:1;min-width:0">${esc(c.t)}${sub}</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${btns}</span></div>`;}).join("")
-   :`<div class="muted" style="font-size:13px">No chats linked.</div>`}`;
+   :`<div class="muted" style="font-size:13px">No chats linked yet.</div>`}`;
   const d=$("det");
+  $("editBtn").onclick=()=>startEdit(it.id);
   d.querySelectorAll("[data-show]").forEach(e=>e.onclick=()=>{const k=e.dataset.show,s=$("pw"+k);s.textContent=s.textContent.startsWith("•")?L[k].p:"••••••••••";});
   d.querySelectorAll("[data-cp]").forEach(e=>e.onclick=()=>copyText(L[e.dataset.cp].p));
   d.querySelectorAll("[data-cu]").forEach(e=>e.onclick=()=>copyText(L[e.dataset.cu].u));
-  d.querySelectorAll("[data-cf]").forEach(e=>e.onclick=()=>copyText("C:\\Users\\anjal\\"+it.chats[e.dataset.cf].h));
-  d.querySelectorAll("[data-read]").forEach(e=>e.onclick=()=>openChat(it.chats[e.dataset.read],e));
+  d.querySelectorAll("[data-cf]").forEach(e=>e.onclick=()=>copyText("C:\\Users\\anjal\\"+C[e.dataset.cf].h));
+  d.querySelectorAll("[data-read]").forEach(e=>e.onclick=()=>openChat(C[e.dataset.read],e));
 }
 
-/* ---------- Locked chats and PDFs ---------- */
+/* ---------- edit ---------- */
+function newItem(kind){
+  if(!leaveDraft())return;
+  const id=(kind==="account"?"acc-":"p-")+Date.now().toString(36);
+  DRAFT={isNew:true,item:{id,kind,n:"",d:"",i:kind==="account"?"ti-user":"ti-folder",c:COLORS[DATA.length%COLORS.length],s:kind==="account"?"Account":"Building",
+    fields:kind==="account"?[["ti-world","Website",""],["ti-brand-google","Google account",""]]
+      :[["ti-world","URL",""],["ti-bolt","Supabase project",""],["ti-brand-google","Google account",""],["ti-brand-github","GitHub",""],["ti-folder","Folder",""]],
+    logins:[{l:"Login",u:"",p:""}],chats:[],note:""}};
+  sel=id;render();$("det").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("eN")&&$("eN").focus(),300);
+}
+function startEdit(id){DRAFT={isNew:false,item:clone(DATA.find(x=>x.id===id))};render();}
+function fv2parts(v){return v&&typeof v==="object"?[v.t||"",v.url||""]:[v||"",""];}
+function renderEdit(){
+  const it=DRAFT.item;
+  const fRows=it.fields.map(([ic,l,v],k)=>{const [txt,url]=fv2parts(v);
+    return `<div class="er f3"><input class="inp" data-f="${k}" data-p="l" value="${esc(l)}" placeholder="Label, e.g. URL"><input class="inp" data-f="${k}" data-p="v" value="${esc(txt)}" placeholder="Value"><input class="inp" data-f="${k}" data-p="u" value="${esc(url)}" placeholder="Link (optional) https://…"><button class="ico" data-delf="${k}" title="Remove"><i class="ti ti-x"></i></button></div>`;}).join("");
+  const lRows=it.logins.map((x,k)=>`<div class="er l3"><input class="inp" data-lg="${k}" data-p="l" value="${esc(x.l)}" placeholder="What it is, e.g. Admin"><input class="inp" data-lg="${k}" data-p="u" value="${esc(x.u)}" placeholder="User or email"><div style="display:flex;gap:6px;align-items:center"><input class="inp pw" data-lg="${k}" data-p="p" type="password" value="${esc(x.p)}" placeholder="Password" autocomplete="new-password"><button class="ico" data-tog="${k}" title="Show"><i class="ti ti-eye"></i></button></div><button class="ico" data-dell="${k}" title="Remove"><i class="ti ti-x"></i></button></div>`).join("");
+  const cRows=it.chats.map((c,k)=>c.k==="link"
+    ?`<div class="er c2"><input class="inp" data-cl="${k}" data-p="t" value="${esc(c.t)}" placeholder="Title"><input class="inp" data-cl="${k}" data-p="h" value="${esc(c.h)}" placeholder="https://…"><button class="ico" data-delc="${k}" title="Remove"><i class="ti ti-x"></i></button></div>`
+    :`<div class="er c2"><span style="font-size:13px">${esc(c.t)}</span><span class="muted" style="font-size:12px">${c.enc?(c.type==="pdf"?"Locked PDF":"Locked chat"):"On this PC"}</span><button class="ico" data-delc="${k}" title="Remove"><i class="ti ti-x"></i></button></div>`).join("");
+  $("det").innerHTML=`
+  <div class="sec" style="margin-bottom:14px"><i class="ti ti-pencil"></i> ${DRAFT.isNew?(it.kind==="account"?"New account":"New project"):"Editing"}</div>
+  <div style="display:grid;grid-template-columns:2fr 3fr 1fr;gap:10px;margin-bottom:12px">
+    <div><div class="lab">Name *</div><input class="inp" id="eN" value="${esc(it.n)}" placeholder="Project name"></div>
+    <div><div class="lab">What it does</div><input class="inp" id="eD" value="${esc(it.d)}" placeholder="One line"></div>
+    <div><div class="lab">Status</div><select class="inp" id="eS">${Object.keys(STATUS).map(s=>`<option ${s===it.s?"selected":""}>${s}</option>`).join("")}</select></div>
+  </div>
+  <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:18px">
+    <div><div class="lab">Colour</div><div style="display:flex;gap:6px;flex-wrap:wrap">${COLORS.map(c=>`<span class="sw ${c===it.c?"on":""}" data-col="${c}" style="background:${c}"></span>`).join("")}</div></div>
+    <div><div class="lab">Icon</div><div style="display:flex;gap:6px;flex-wrap:wrap;max-width:560px">${ICONS.map(i=>`<span class="icp ${i===it.i?"on":""}" data-icon="${i}"><i class="ti ${i}"></i></span>`).join("")}</div></div>
+  </div>
+  <div class="sec">Details</div>${fRows}<button class="btn sm" id="addF" style="margin:2px 0 16px"><i class="ti ti-plus"></i> Add detail</button>
+  <div class="sec">Logins and passwords</div>${lRows}<button class="btn sm" id="addL" style="margin:2px 0 16px"><i class="ti ti-plus"></i> Add login</button>
+  <div class="sec">Notes</div><textarea class="inp" id="eNote" rows="3" placeholder="Anything else — recovery codes, who has access…">${esc(it.note)}</textarea>
+  <div class="sec" style="margin-top:16px">Build chats and links</div>${cRows}<button class="btn sm" id="addC" style="margin:2px 0 4px"><i class="ti ti-plus"></i> Add link</button>
+  <div class="muted" style="font-size:12px;margin-top:4px">Paste any link here, e.g. a claude.ai chat share link. Chats built on your PC are added from there.</div>
+  <div class="bar">
+    <button class="btn pri" id="saveBtn"><i class="ti ti-device-floppy"></i> Save</button>
+    <button class="btn" id="cancelBtn">Cancel</button>
+    <span style="flex:1"></span>
+    ${DRAFT.isNew?"":`<button class="btn danger" id="delBtn"><i class="ti ti-trash"></i> Delete</button>`}
+  </div>`;
+  const d=$("det"), sync=()=>{
+    it.n=$("eN").value.trim();it.d=$("eD").value.trim();it.s=$("eS").value;it.note=$("eNote").value;
+    d.querySelectorAll("[data-f]").forEach(e=>{const r=it.fields[e.dataset.f];const [t,u]=fv2parts(r[2]);
+      if(e.dataset.p==="l"){r[1]=e.value;r[0]=fieldIcon(e.value);}
+      const txt=e.dataset.p==="v"?e.value:t, url=e.dataset.p==="u"?e.value.trim():u;
+      if(e.dataset.p!=="l")r[2]=url?{url,t:txt}:txt;});
+    d.querySelectorAll("[data-lg]").forEach(e=>it.logins[e.dataset.lg][e.dataset.p]=e.value);
+    d.querySelectorAll("[data-cl]").forEach(e=>it.chats[e.dataset.cl][e.dataset.p]=e.value.trim());
+  };
+  d.querySelectorAll("input,select,textarea").forEach(e=>e.addEventListener("input",sync));
+  d.querySelectorAll("[data-col]").forEach(e=>e.onclick=()=>{sync();it.c=e.dataset.col;renderEdit();});
+  d.querySelectorAll("[data-icon]").forEach(e=>e.onclick=()=>{sync();it.i=e.dataset.icon;renderEdit();});
+  d.querySelectorAll("[data-delf]").forEach(e=>e.onclick=()=>{sync();it.fields.splice(e.dataset.delf,1);renderEdit();});
+  d.querySelectorAll("[data-dell]").forEach(e=>e.onclick=()=>{sync();it.logins.splice(e.dataset.dell,1);renderEdit();});
+  d.querySelectorAll("[data-delc]").forEach(e=>e.onclick=()=>{sync();if(it.chats[e.dataset.delc].enc&&!confirm("Remove this chat from the project?"))return;it.chats.splice(e.dataset.delc,1);renderEdit();});
+  d.querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const i=d.querySelector(`[data-lg="${e.dataset.tog}"][data-p="p"]`);i.type=i.type==="password"?"text":"password";});
+  $("addF").onclick=()=>{sync();it.fields.push(["ti-info-circle","",""]);renderEdit();};
+  $("addL").onclick=()=>{sync();it.logins.push({l:"",u:"",p:""});renderEdit();};
+  $("addC").onclick=()=>{sync();it.chats.push({t:"",h:"",k:"link"});renderEdit();};
+  $("cancelBtn").onclick=()=>{DRAFT=null;if(!DATA.find(x=>x.id===sel))sel=DATA[0].id;render();};
+  $("saveBtn").onclick=()=>{sync();saveDraft();};
+  if($("delBtn"))$("delBtn").onclick=async()=>{
+    if(!confirm(`Delete "${it.n}" from the vault?\nIts details, logins and chat links will be removed for everyone.`))return;
+    const idx=DATA.findIndex(x=>x.id===it.id);const before=clone(DATA);DATA.splice(idx,1);V.items=DATA;
+    if(await publish(`Delete ${it.n}`)){DRAFT=null;sel=(DATA.find(x=>x.kind==="project")||DATA[0]).id;render();}else{DATA=V.items=before;}
+  };
+}
+async function saveDraft(){
+  const it=DRAFT.item;
+  if(!it.n){toast("Give it a name first",true);$("eN").focus();return;}
+  it.fields=it.fields.filter(f=>f[1].trim()||fv2parts(f[2]).join("").trim());
+  it.logins=it.logins.filter(l=>l.l||l.u||l.p);
+  it.chats=it.chats.filter(c=>c.k!=="link"||c.h);
+  it.chats.forEach(c=>{if(c.k==="link"&&!c.t)c.t=c.h;});
+  const before=clone(DATA);
+  const idx=DATA.findIndex(x=>x.id===it.id);
+  if(idx>=0)DATA[idx]=it;else DATA.push(it);
+  V.items=DATA;
+  if(await publish(`${DRAFT.isNew?"Add":"Update"} ${it.n}`)){DRAFT=null;sel=it.id;render();}
+  else{DATA=V.items=before;}
+}
+
+/* ---------- save to GitHub ---------- */
+let TOKEN=null; // key used for this request; normally the one stored in the vault
+async function gh(path,opt={}){
+  return fetch(`https://api.github.com/repos/${REPO}`+(path?"/"+path:""),{...opt,headers:{Authorization:`Bearer ${TOKEN||V.settings.gh}`,Accept:"application/vnd.github+json",...(opt.headers||{})},cache:"no-store"});
+}
+async function publish(msg,useToken){
+  TOKEN=useToken||null;
+  if(!TOKEN&&!V.settings.gh){showGh("You need to connect GitHub once before saving.");toast("Connect GitHub first, then press Save again",true,3500);return false;}
+  BUSY=true;const sb=$("saveBtn");if(sb){sb.disabled=true;sb.innerHTML='<i class="ti ti-loader"></i> Saving…';}
+  try{
+    const cur=await gh(`contents/${FILE}?ref=main`);
+    if(cur.status===401||cur.status===403)throw new Error("GitHub key not accepted — it may have expired. Open settings (gear) to replace it.");
+    if(!cur.ok)throw new Error("Couldn't reach GitHub ("+cur.status+")");
+    const cj=await cur.json();
+    const remote=JSON.parse(dec.decode(unb64(cj.content.replace(/\s/g,""))));
+    if(remote.updated&&updated&&remote.updated>updated&&!confirm("The vault was changed somewhere else after you opened it.\nSave anyway? (Their change will be replaced.)\n\nTip: Cancel, then Lock and unlock to load the newest version."))throw new Error("Not saved");
+    if(remote.salt!==META.salt)throw new Error("The master password was changed elsewhere. Lock and unlock again.");
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},KEY,enc.encode(JSON.stringify(V)));
+    const now=new Date().toISOString().replace(/\.\d+Z$/,"Z");
+    const blob={v:1,iter:META.iter,salt:META.salt,iv:b64(iv),ct:b64(ct),updated:now};
+    const put=await gh(`contents/${FILE}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg+" (from vault page)",content:b64utf8(JSON.stringify(blob)),sha:cj.sha,branch:"main"})});
+    if(put.status===409||put.status===422)throw new Error("Someone saved at the same time. Lock, unlock and try again.");
+    if(put.status===401||put.status===403)throw new Error("GitHub key can't write to the vault. Check it has Contents: Read and write.");
+    if(!put.ok)throw new Error("Save failed ("+put.status+")");
+    updated=now;toast("Saved — locked and stored",false,3000);return true;
+  }catch(e){toast(e.message||"Save failed",true,5000);return false;}
+  finally{BUSY=false;TOKEN=null;if(sb&&document.body.contains(sb)){sb.disabled=false;sb.innerHTML='<i class="ti ti-device-floppy"></i> Save';}}
+}
+function showGh(reason){
+  const p=$("ghPanel");p.classList.remove("hide");
+  const has=!!V.settings.gh;
+  p.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:15px;font-weight:600;color:#fff"><i class="ti ti-brand-github"></i> Saving from any device</div><button class="ico" id="ghClose"><i class="ti ti-x"></i></button></div>
+  <div class="muted" style="font-size:13px">${reason?esc(reason)+" ":""}${has?"A GitHub key is connected. Paste a new one below only to replace it.":"The vault saves itself to GitHub. Make a key that can change only this vault, once:"}</div>
+  ${has?"":`<ol>
+    <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a> (signed in as ajayladdha2003-del).</li>
+    <li>Token name: <b>vault page</b>. Expiration: <b>1 year</b> (or your choice).</li>
+    <li>Repository access: <b>Only select repositories</b> → pick <b>project-vault</b>.</li>
+    <li>Permissions → Repository → <b>Contents: Read and write</b>. Nothing else.</li>
+    <li>Click <b>Generate token</b>, copy it, paste it below.</li></ol>`}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:${has?10:0}px"><input class="inp" id="ghTok" type="password" placeholder="github_pat_…" autocomplete="off" style="flex:1;min-width:220px"><button class="btn pri" id="ghSave">Check and connect</button>
+  ${has?`<button class="btn danger" id="ghRemove">Disconnect</button>`:""}</div>
+  <div class="muted" style="font-size:12px;margin-top:8px">The key is stored inside the locked vault, never in the page. Anyone with your master password could also change the vault.</div>`;
+  $("ghClose").onclick=()=>p.classList.add("hide");
+  $("ghSave").onclick=async()=>{
+    const t=$("ghTok").value.trim();if(!t){toast("Paste the key first",true);return;}
+    const old=V.settings.gh;V.settings.gh=t;
+    const r=await gh("");const j=r.ok?await r.json():null;
+    if(!r.ok||!j.permissions||!j.permissions.push){V.settings.gh=old;toast(r.ok?"That key can't write to project-vault. Check step 4.":"GitHub didn't accept that key ("+r.status+")",true,5000);return;}
+    if(await publish("Connect GitHub key")){$("ghTok").value="";p.classList.add("hide");toast("GitHub connected — Save now works on any device",false,3500);}else V.settings.gh=old;
+  };
+  if($("ghRemove"))$("ghRemove").onclick=async()=>{
+    if(!confirm("Disconnect GitHub? Saving will stop working until you connect a key again."))return;
+    const old=V.settings.gh;delete V.settings.gh;             // vault is saved without the key,
+    if(await publish("Disconnect GitHub key",old)){p.classList.add("hide");toast("Disconnected");}  // using it one last time
+    else V.settings.gh=old;
+  };
+}
+$("setBtn").onclick=()=>{const p=$("ghPanel");if(p.classList.contains("hide"))showGh("");else p.classList.add("hide");};
+$("newBtn").onclick=()=>newItem("project");
+
+/* ---------- locked chats and PDFs ---------- */
 async function fetchPlain(name){
   const r=await fetch("chats/"+name+".bin",{cache:"no-store"});
   if(!r.ok)throw new Error("Couldn't download this chat");
@@ -220,15 +417,12 @@ async function openChat(c,btn){
     if(c.type==="pdf"){
       const url=URL.createObjectURL(new Blob([plain],{type:"application/pdf"}));
       if(win){win.location=url;}else{const a=document.createElement("a");a.href=url;a.download=c.t+".pdf";a.click();}
-    }else{
-      CHAT=JSON.parse(dec.decode(plain));showReader();
-    }
-  }catch(e){if(win)win.close();toast(e.message||"Couldn't open");}
+    }else{CHAT=JSON.parse(dec.decode(plain));showReader();}
+  }catch(e){if(win)win.close();toast(e.message||"Couldn't open",true);}
   btn.textContent=old;btn.disabled=false;
 }
 function md(s){
-  let h=esc(s);
-  const blocks=[];
+  let h=esc(s);const blocks=[];
   h=h.replace(/```[a-z]*\n?([\s\S]*?)```/g,(_,x)=>{blocks.push(`<pre>${x}</pre>`);return `\u0000${blocks.length-1}\u0000`;});
   h=h.replace(/((?:^\|.*\|[ \t]*(?:\n|$))+)/gm,t=>{
     const rows=t.trim().split("\n").filter(r=>!/^\|[\s:|-]+\|$/.test(r.trim()));
@@ -241,13 +435,11 @@ function fmtTs(t){if(!t)return"";const d=new Date(t+"Z");return isNaN(d)?t:d.toL
 function showReader(){
   $("app").classList.add("hide");$("reader").classList.remove("hide");window.scrollTo(0,0);
   $("rdTitle").textContent=CHAT.title;
-  const n=CHAT.msgs.filter(m=>m.r==="u").length;
-  $("rdSub").textContent=`${fmtTs(CHAT.from)} – ${fmtTs(CHAT.to)} · ${n} of your messages · keys and passwords hidden`;
+  $("rdSub").textContent=`${fmtTs(CHAT.from)} – ${fmtTs(CHAT.to)} · ${CHAT.msgs.filter(m=>m.r==="u").length} of your messages · keys and passwords hidden`;
   $("rdQ").value="";drawChat();
 }
 function drawChat(){
-  const q=$("rdQ").value.trim().toLowerCase(), tools=$("rdTools").checked;
-  let last="";
+  const q=$("rdQ").value.trim().toLowerCase(), tools=$("rdTools").checked;let last="";
   const out=CHAT.msgs.filter(m=>(tools||m.r!=="t")&&(!q||m.x.toLowerCase().includes(q))).map(m=>{
     const day=m.ts?m.ts.slice(0,10):"";let sep="";
     if(day&&day!==last){last=day;sep=`<div style="text-align:center;margin:18px 0 8px"><span class="tag" style="background:#1a1d26;color:#8a8fa0">${new Date(day).toLocaleDateString([], {weekday:"short",day:"numeric",month:"short",year:"numeric"})}</span></div>`;}
