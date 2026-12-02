@@ -48,6 +48,18 @@ a.ch:hover{border-color:#4a4f5e;text-decoration:none}
 .note{background:#161922;border:1px solid #23262f;border-radius:10px;padding:12px;white-space:pre-wrap;font-size:13px;line-height:1.55}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#8b7cf6;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
 .hide{display:none!important}
+.rd{max-width:860px;margin:0 auto}
+.msg{margin:10px 0;display:flex}
+.msg .b{padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.6;max-width:88%;word-wrap:break-word;overflow-wrap:anywhere}
+.msg.u{justify-content:flex-end}.msg.u .b{background:#2a2550;border:1px solid #3d3670;color:#f2f0ff}
+.msg.a .b{background:#151821;border:1px solid #23262f}
+.msg.t{margin:4px 0}.msg.t .b{background:none;border:none;padding:2px 14px;color:#7d8295;font-size:12px;font-family:Consolas,monospace;white-space:pre-wrap}
+.b code{background:#0d0f14;border:1px solid #262a36;border-radius:4px;padding:0 4px;font-size:12.5px}
+.b pre{background:#0d0f14;border:1px solid #262a36;border-radius:8px;padding:10px;overflow-x:auto;font-size:12.5px;white-space:pre}
+.b table{border-collapse:collapse;font-size:12.5px;margin:6px 0;display:block;overflow-x:auto}.b td,.b th{border:1px solid #2c3040;padding:3px 8px}
+.ts{font-size:11px;color:#5d6273;margin:0 4px}
+.chbtn{background:none;border:1px solid #33374a;color:#c9c4ff;border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer;white-space:nowrap}
+.chbtn:hover{border-color:#8b7cf6}
 @media(max-width:800px){.wrap{padding:18px 14px 40px}.stats{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:1fr}.lr{grid-template-columns:1fr}}
 </style>
 </head>
@@ -83,6 +95,18 @@ a.ch:hover{border-color:#4a4f5e;text-decoration:none}
   <div class="grid" id="grid"></div>
   <div class="det" id="det"></div>
 </div>
+
+<div id="reader" class="wrap hide">
+  <div class="rd">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+      <button class="btn" id="backBtn"><i class="ti ti-arrow-left"></i> Back</button>
+      <div style="flex:1;min-width:180px"><div id="rdTitle" style="font-size:18px;font-weight:600;color:#fff"></div><div id="rdSub" class="muted" style="font-size:12px"></div></div>
+      <div style="position:relative"><i class="ti ti-search muted" style="position:absolute;left:11px;top:10px"></i><input id="rdQ" class="inp" placeholder="Search this chat" style="width:190px;padding-left:32px;height:34px"></div>
+      <label class="muted" style="font-size:12px;display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="rdTools"> Show actions</label>
+    </div>
+    <div id="rdBody"></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -90,7 +114,7 @@ const STATUS={"Live":["#123524","#4fd18b"],"This PC":["#3a2c10","#f2bd4b"],"Buil
 const $=id=>document.getElementById(id);
 const enc=new TextEncoder(),dec=new TextDecoder();
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let DATA=null,updated="",sel=null;
+let DATA=null,updated="",sel=null,KEY=null,CHAT=null;
 
 async function unlock(){
   const pw=$("mp").value;
@@ -104,7 +128,7 @@ async function unlock(){
     const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:unb64(b.salt),iterations:b.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
     let pt;
     try{pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(b.iv)},key,unb64(b.ct));}catch(_){throw new Error("wrong");}
-    DATA=JSON.parse(dec.decode(pt)).items; updated=b.updated||"";
+    DATA=JSON.parse(dec.decode(pt)).items; updated=b.updated||""; KEY=key;
   }catch(e){
     $("lockErr").textContent=e.message==="wrong"?"Wrong password":e.message==="nofile"?"The vault hasn't been published yet":"Couldn't open the vault";
     $("unlockBtn").textContent="Unlock";return;
@@ -115,7 +139,7 @@ async function unlock(){
 }
 $("unlockBtn").onclick=unlock;
 $("mp").addEventListener("keydown",e=>{$("lockErr").textContent="";if(e.key==="Enter")unlock();});
-function lock(){DATA=null;$("det").innerHTML="";$("grid").innerHTML="";$("accGrid").innerHTML="";$("app").classList.add("hide");$("lockScreen").classList.remove("hide");setTimeout(()=>$("mp").focus(),50);}
+function lock(){DATA=null;KEY=null;CHAT=null;$("rdBody").innerHTML="";$("reader").classList.add("hide");$("det").innerHTML="";$("grid").innerHTML="";$("accGrid").innerHTML="";$("app").classList.add("hide");$("lockScreen").classList.remove("hide");setTimeout(()=>$("mp").focus(),50);}
 $("lockBtn").onclick=lock;
 let idle;function resetIdle(){clearTimeout(idle);idle=setTimeout(()=>{if(DATA)lock();},10*60*1000);}
 ["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,resetIdle));
@@ -164,16 +188,77 @@ function renderDetail(){
    </div>`).join(""):`<div class="muted" style="font-size:13px;margin-bottom:8px">No separate logins.</div>`}
   ${it.note?`<div class="sec" style="margin-top:18px"><i class="ti ti-notes"></i> Notes</div><div class="note">${esc(it.note)}</div>`:""}
   <div class="sec" style="margin-top:18px"><i class="ti ti-messages"></i> Build chats</div>
-  ${it.chats.length?it.chats.map((c,k)=>c.k==="session"
-     ?`<a class="ch" href="${esc(c.h)}"><i class="ti ti-message-circle" style="color:${esc(it.c)};font-size:18px"></i><span style="flex:1">${esc(c.t)}</span><span class="muted" style="font-size:11px">Open in Claude · this PC</span><i class="ti ti-arrow-up-right muted"></i></a>`
-     :`<div class="ch"><i class="ti ti-file-text" style="color:${esc(it.c)};font-size:18px"></i><span style="flex:1">${esc(c.t)}<div class="muted" style="font-size:11px;word-break:break-all">${esc(c.h)}</div></span><i class="ti ti-copy ico" data-cf="${k}" title="Copy file path"></i></div>`).join("")
+  ${it.chats.length?it.chats.map((c,k)=>{
+     const ic=c.type==="pdf"?"ti-file-type-pdf":c.enc?"ti-message-circle":"ti-file-zip";
+     const btns=(c.enc?`<button class="chbtn" data-read="${k}">${c.type==="pdf"?"Open PDF":"Read chat"}</button>`:"")
+       +(c.h&&c.h.startsWith("claude://")?`<a class="chbtn" href="${esc(c.h)}" title="Works only on the PC where the chat was made">Open in Claude app</a>`:"")
+       +(!c.enc&&c.h&&!c.h.startsWith("claude://")?`<i class="ti ti-copy ico" data-cf="${k}" title="Copy file path"></i>`:"");
+     const sub=c.enc?"":(c.h&&!c.h.startsWith("claude://")?`<div class="muted" style="font-size:11px;word-break:break-all">On this PC: ${esc(c.h)}</div>`:"");
+     return `<div class="ch"><i class="ti ${ic}" style="color:${esc(it.c)};font-size:18px"></i><span style="flex:1;min-width:0">${esc(c.t)}${sub}</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${btns}</span></div>`;}).join("")
    :`<div class="muted" style="font-size:13px">No chats linked.</div>`}`;
   const d=$("det");
   d.querySelectorAll("[data-show]").forEach(e=>e.onclick=()=>{const k=e.dataset.show,s=$("pw"+k);s.textContent=s.textContent.startsWith("•")?L[k].p:"••••••••••";});
   d.querySelectorAll("[data-cp]").forEach(e=>e.onclick=()=>copyText(L[e.dataset.cp].p));
   d.querySelectorAll("[data-cu]").forEach(e=>e.onclick=()=>copyText(L[e.dataset.cu].u));
   d.querySelectorAll("[data-cf]").forEach(e=>e.onclick=()=>copyText("C:\\Users\\anjal\\"+it.chats[e.dataset.cf].h));
+  d.querySelectorAll("[data-read]").forEach(e=>e.onclick=()=>openChat(it.chats[e.dataset.read],e));
 }
+
+/* ---------- Locked chats and PDFs ---------- */
+async function fetchPlain(name){
+  const r=await fetch("chats/"+name+".bin",{cache:"no-store"});
+  if(!r.ok)throw new Error("Couldn't download this chat");
+  const buf=new Uint8Array(await r.arrayBuffer());
+  return crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},KEY,buf.slice(12));
+}
+async function openChat(c,btn){
+  const old=btn.textContent;btn.textContent="Opening…";btn.disabled=true;
+  let win=null;
+  if(c.type==="pdf")win=window.open("","_blank");
+  try{
+    const plain=await fetchPlain(c.enc);
+    if(c.type==="pdf"){
+      const url=URL.createObjectURL(new Blob([plain],{type:"application/pdf"}));
+      if(win){win.location=url;}else{const a=document.createElement("a");a.href=url;a.download=c.t+".pdf";a.click();}
+    }else{
+      CHAT=JSON.parse(dec.decode(plain));showReader();
+    }
+  }catch(e){if(win)win.close();toast(e.message||"Couldn't open");}
+  btn.textContent=old;btn.disabled=false;
+}
+function md(s){
+  let h=esc(s);
+  const blocks=[];
+  h=h.replace(/```[a-z]*\n?([\s\S]*?)```/g,(_,x)=>{blocks.push(`<pre>${x}</pre>`);return `\u0000${blocks.length-1}\u0000`;});
+  h=h.replace(/((?:^\|.*\|[ \t]*(?:\n|$))+)/gm,t=>{
+    const rows=t.trim().split("\n").filter(r=>!/^\|[\s:|-]+\|$/.test(r.trim()));
+    return "<table>"+rows.map(r=>"<tr>"+r.trim().replace(/^\||\|$/g,"").split("|").map(c=>`<td>${c.trim()}</td>`).join("")+"</tr>").join("")+"</table>";});
+  h=h.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>")
+     .replace(/^#{1,4} (.*)$/gm,"<b>$1</b>").replace(/^[-*] /gm,"• ").replace(/\n/g,"<br>");
+  return h.replace(/\u0000(\d+)\u0000/g,(_,i)=>blocks[i]).replace(/<br>(<table>|<pre>)/g,"$1").replace(/(<\/table>|<\/pre>)<br>/g,"$1");
+}
+function fmtTs(t){if(!t)return"";const d=new Date(t+"Z");return isNaN(d)?t:d.toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}
+function showReader(){
+  $("app").classList.add("hide");$("reader").classList.remove("hide");window.scrollTo(0,0);
+  $("rdTitle").textContent=CHAT.title;
+  const n=CHAT.msgs.filter(m=>m.r==="u").length;
+  $("rdSub").textContent=`${fmtTs(CHAT.from)} – ${fmtTs(CHAT.to)} · ${n} of your messages · keys and passwords hidden`;
+  $("rdQ").value="";drawChat();
+}
+function drawChat(){
+  const q=$("rdQ").value.trim().toLowerCase(), tools=$("rdTools").checked;
+  let last="";
+  const out=CHAT.msgs.filter(m=>(tools||m.r!=="t")&&(!q||m.x.toLowerCase().includes(q))).map(m=>{
+    const day=m.ts?m.ts.slice(0,10):"";let sep="";
+    if(day&&day!==last){last=day;sep=`<div style="text-align:center;margin:18px 0 8px"><span class="tag" style="background:#1a1d26;color:#8a8fa0">${new Date(day).toLocaleDateString([], {weekday:"short",day:"numeric",month:"short",year:"numeric"})}</span></div>`;}
+    if(m.r==="t")return sep+`<div class="msg t"><div class="b">▸ ${esc(m.x)}</div></div>`;
+    return sep+`<div class="msg ${m.r}"><div class="b">${md(m.x)}</div></div>`;
+  });
+  $("rdBody").innerHTML=out.length?out.join(""):`<div class="muted" style="text-align:center;margin-top:30px">Nothing matches</div>`;
+}
+$("backBtn").onclick=()=>{CHAT=null;$("rdBody").innerHTML="";$("reader").classList.add("hide");$("app").classList.remove("hide");$("det").scrollIntoView({block:"nearest"});};
+$("rdQ").addEventListener("input",()=>{clearTimeout(window._rq);window._rq=setTimeout(drawChat,200);});
+$("rdTools").onchange=drawChat;
 $("q").addEventListener("input",render);
 setTimeout(()=>$("mp").focus(),50);
 </script>
