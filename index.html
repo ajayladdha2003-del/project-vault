@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Vault</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d12;color:#e8e8ee;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+a{color:#a99cff;text-decoration:none}a:hover{text-decoration:underline}
+button,input{font-family:inherit;font-size:13px}
+.btn{background:#1d2029;border:1px solid #33374a;color:#e8e8ee;border-radius:8px;height:34px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#5a5f75}
+.btn.pri{background:#8b7cf6;border-color:#8b7cf6;color:#fff}
+.inp{background:#12141b;border:1px solid #2c3040;color:#f2f2f6;border-radius:8px;height:38px;padding:0 12px;width:100%}
+.inp:focus{outline:none;border-color:#8b7cf6}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:11px;background:#8b7cf6;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px}
+.muted{color:#8a8fa0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.stat{background:#13151c;border:1px solid #23262f;border-radius:12px;padding:14px 16px}
+.stat .v{font-size:24px;font-weight:600;color:#fff;margin-top:2px}
+.sec{font-size:12px;color:#8a8fa0;text-transform:uppercase;letter-spacing:.06em;margin:4px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:22px}
+.t{border-radius:14px;padding:16px;cursor:pointer;border:1px solid #23262f;background:#151821;transition:border-color .15s,transform .15s}
+.t:hover{border-color:#4a4f5e;transform:translateY(-1px)}
+.t.sel{border-color:#8b7cf6;background:#171a26}
+.ic{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.nm{font-size:15px;font-weight:600;color:#f2f2f6;margin-top:12px}
+.sb{font-size:12px;color:#8a8fa0;margin-top:3px}
+.tag{font-size:11px;padding:3px 9px;border-radius:6px;white-space:nowrap}
+.det{background:#11131a;border:1px solid #23262f;border-radius:16px;padding:20px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.f{background:#161922;border:1px solid #23262f;border-radius:10px;padding:11px 13px;min-width:0}
+.fl{font-size:11px;color:#8a8fa0;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.fv{font-size:13px;color:#f2f2f6;word-break:break-word;line-height:1.5}
+.lr{display:grid;grid-template-columns:1fr 1.3fr 1.4fr;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;background:#161922;border:1px solid #23262f;margin-bottom:6px;font-size:13px}
+.pw{font-family:Consolas,monospace;font-size:13px;letter-spacing:.03em}
+.ico{cursor:pointer;color:#8a8fa0;font-size:17px}.ico:hover{color:#fff}
+.ch{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#161922;border:1px solid #23262f;font-size:13px;margin-bottom:6px;color:#e8e8ee}
+a.ch:hover{border-color:#4a4f5e;text-decoration:none}
+.lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lockbox{background:#13151c;border:1px solid #23262f;border-radius:18px;padding:32px;width:380px;max-width:100%}
+.err{color:#ff8a8a;font-size:12px;min-height:16px;margin-top:8px}
+.note{background:#161922;border:1px solid #23262f;border-radius:10px;padding:12px;white-space:pre-wrap;font-size:13px;line-height:1.55}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#8b7cf6;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.hide{display:none!important}
+@media(max-width:800px){.wrap{padding:18px 14px 40px}.stats{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:1fr}.lr{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="lockScreen" class="lock">
+  <div class="lockbox">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
+      <div class="logo"><i class="ti ti-shield-lock"></i></div>
+      <div><div style="font-size:18px;font-weight:600;color:#fff">Vault</div><div class="muted" style="font-size:12px">Locked</div></div>
+    </div>
+    <input id="mp" class="inp" type="password" placeholder="Master password" autocomplete="current-password">
+    <div class="err" id="lockErr"></div>
+    <button class="btn pri" id="unlockBtn" style="width:100%;justify-content:center;margin-top:6px">Unlock</button>
+  </div>
+</div>
+
+<div id="app" class="wrap hide">
+  <div class="head">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="logo"><i class="ti ti-shield-lock"></i></div>
+      <div><div style="font-size:20px;font-weight:600;color:#fff">Project vault</div><div class="muted" style="font-size:12px" id="subline"></div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="position:relative"><i class="ti ti-search muted" style="position:absolute;left:11px;top:10px"></i><input id="q" class="inp" placeholder="Search projects" style="width:200px;padding-left:32px;height:34px"></div>
+      <button class="btn" id="lockBtn"><i class="ti ti-lock"></i> Lock</button>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="sec">Accounts</div>
+  <div class="grid" id="accGrid"></div>
+  <div class="sec">Projects</div>
+  <div class="grid" id="grid"></div>
+  <div class="det" id="det"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STATUS={"Live":["#123524","#4fd18b"],"This PC":["#3a2c10","#f2bd4b"],"Building":["#1b2740","#76a9ff"],"Paused":["#2a2d36","#a6abbb"],"Account":["#24223a","#b3a8ff"]};
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let DATA=null,updated="",sel=null;
+
+async function unlock(){
+  const pw=$("mp").value;
+  if(!pw){$("lockErr").textContent="Enter the master password";return;}
+  $("unlockBtn").textContent="Unlocking…";
+  try{
+    const r=await fetch("vault.enc.json?"+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error("nofile");
+    const b=await r.json();
+    const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:unb64(b.salt),iterations:b.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    let pt;
+    try{pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(b.iv)},key,unb64(b.ct));}catch(_){throw new Error("wrong");}
+    DATA=JSON.parse(dec.decode(pt)).items; updated=b.updated||"";
+  }catch(e){
+    $("lockErr").textContent=e.message==="wrong"?"Wrong password":e.message==="nofile"?"The vault hasn't been published yet":"Couldn't open the vault";
+    $("unlockBtn").textContent="Unlock";return;
+  }
+  $("mp").value="";$("unlockBtn").textContent="Unlock";$("lockErr").textContent="";
+  sel=(DATA.find(x=>x.kind==="project")||DATA[0]).id;
+  $("lockScreen").classList.add("hide");$("app").classList.remove("hide");render();resetIdle();
+}
+$("unlockBtn").onclick=unlock;
+$("mp").addEventListener("keydown",e=>{$("lockErr").textContent="";if(e.key==="Enter")unlock();});
+function lock(){DATA=null;$("det").innerHTML="";$("grid").innerHTML="";$("accGrid").innerHTML="";$("app").classList.add("hide");$("lockScreen").classList.remove("hide");setTimeout(()=>$("mp").focus(),50);}
+$("lockBtn").onclick=lock;
+let idle;function resetIdle(){clearTimeout(idle);idle=setTimeout(()=>{if(DATA)lock();},10*60*1000);}
+["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,resetIdle));
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&DATA){clearTimeout(idle);idle=setTimeout(()=>{if(DATA)lock();},2*60*1000);}});
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tag=s=>{const c=STATUS[s]||STATUS.Paused;return `<span class="tag" style="background:${c[0]};color:${c[1]}">${esc(s)}</span>`};
+function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1800);}
+function copyText(v){navigator.clipboard.writeText(v).then(()=>toast("Copied"),()=>toast("Couldn't copy"));}
+function tile(it){
+  const q=$("q").value.trim().toLowerCase();
+  if(q&&!(it.n+" "+it.d+" "+JSON.stringify(it.fields)).toLowerCase().includes(q))return"";
+  return `<div class="t ${it.id===sel?"sel":""}" data-id="${esc(it.id)}">
+   <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="ic" style="background:${esc(it.c)}22;color:${esc(it.c)}"><i class="ti ${esc(it.i)}"></i></div>${tag(it.s)}</div>
+   <div class="nm">${esc(it.n)}</div><div class="sb">${esc(it.d)}</div></div>`;
+}
+function render(){
+  const P=DATA.filter(x=>x.kind==="project");
+  const pw=DATA.reduce((a,it)=>a+(it.logins||[]).filter(l=>l.p).length,0);
+  $("subline").textContent=`${P.length} projects`+(updated?` · updated ${new Date(updated).toLocaleString()}`:"");
+  $("stats").innerHTML=[["Projects",P.length],["Live online",P.filter(p=>p.s==="Live").length],["Build chats",P.reduce((a,p)=>a+p.chats.length,0)],["Passwords saved",pw]]
+    .map(([k,v])=>`<div class="stat"><div class="muted" style="font-size:12px">${k}</div><div class="v">${v}</div></div>`).join("");
+  $("accGrid").innerHTML=DATA.filter(x=>x.kind==="account").map(tile).join("");
+  $("grid").innerHTML=P.map(tile).join("")||`<div class="muted">No project matches</div>`;
+  document.querySelectorAll(".t").forEach(el=>el.onclick=()=>{sel=el.dataset.id;render();$("det").scrollIntoView({behavior:"smooth",block:"nearest"});});
+  renderDetail();
+}
+function fieldVal(v){
+  if(v&&typeof v==="object"){const t=v.t||v.url.replace(/^https?:\/\//,"").replace(/\/$/,"");return `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(t)} <i class="ti ti-external-link" style="font-size:12px"></i></a>`;}
+  return esc(v);
+}
+function renderDetail(){
+  const it=DATA.find(x=>x.id===sel);if(!it)return;
+  const L=it.logins||[];
+  $("det").innerHTML=`
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+    <div class="ic" style="width:50px;height:50px;font-size:26px;background:${esc(it.c)}22;color:${esc(it.c)}"><i class="ti ${esc(it.i)}"></i></div>
+    <div style="flex:1"><div style="font-size:19px;font-weight:600;color:#fff">${esc(it.n)}</div><div class="sb">${esc(it.d)}</div></div>${tag(it.s)}
+  </div>
+  <div class="fields">${it.fields.map(([ic,l,v])=>`<div class="f"><div class="fl"><i class="ti ${esc(ic)}"></i>${esc(l)}</div><div class="fv">${fieldVal(v)}</div></div>`).join("")}</div>
+  <div class="sec"><i class="ti ti-key"></i> Logins and passwords</div>
+  ${L.length?L.map((x,k)=>`<div class="lr">
+     <span class="muted">${esc(x.l)}</span>
+     <span style="display:flex;gap:8px;align-items:center;min-width:0"><span style="word-break:break-all">${esc(x.u)||'<span class="muted">—</span>'}</span>${x.u?`<i class="ti ti-copy ico" data-cu="${k}" title="Copy user"></i>`:""}</span>
+     <span style="display:flex;gap:10px;align-items:center;justify-content:space-between">${x.p?`<span class="pw" id="pw${k}">••••••••••</span><span style="display:flex;gap:10px"><i class="ti ti-eye ico" data-show="${k}" title="Show"></i><i class="ti ti-copy ico" data-cp="${k}" title="Copy password"></i></span>`:`<span class="muted">Not added</span>`}</span>
+   </div>`).join(""):`<div class="muted" style="font-size:13px;margin-bottom:8px">No separate logins.</div>`}
+  ${it.note?`<div class="sec" style="margin-top:18px"><i class="ti ti-notes"></i> Notes</div><div class="note">${esc(it.note)}</div>`:""}
+  <div class="sec" style="margin-top:18px"><i class="ti ti-messages"></i> Build chats</div>
+  ${it.chats.length?it.chats.map((c,k)=>c.k==="session"
+     ?`<a class="ch" href="${esc(c.h)}"><i class="ti ti-message-circle" style="color:${esc(it.c)};font-size:18px"></i><span style="flex:1">${esc(c.t)}</span><span class="muted" style="font-size:11px">Open in Claude · this PC</span><i class="ti ti-arrow-up-right muted"></i></a>`
+     :`<div class="ch"><i class="ti ti-file-text" style="color:${esc(it.c)};font-size:18px"></i><span style="flex:1">${esc(c.t)}<div class="muted" style="font-size:11px;word-break:break-all">${esc(c.h)}</div></span><i class="ti ti-copy ico" data-cf="${k}" title="Copy file path"></i></div>`).join("")
+   :`<div class="muted" style="font-size:13px">No chats linked.</div>`}`;
+  const d=$("det");
+  d.querySelectorAll("[data-show]").forEach(e=>e.onclick=()=>{const k=e.dataset.show,s=$("pw"+k);s.textContent=s.textContent.startsWith("•")?L[k].p:"••••••••••";});
+  d.querySelectorAll("[data-cp]").forEach(e=>e.onclick=()=>copyText(L[e.dataset.cp].p));
+  d.querySelectorAll("[data-cu]").forEach(e=>e.onclick=()=>copyText(L[e.dataset.cu].u));
+  d.querySelectorAll("[data-cf]").forEach(e=>e.onclick=()=>copyText("C:\\Users\\anjal\\"+it.chats[e.dataset.cf].h));
+}
+$("q").addEventListener("input",render);
+setTimeout(()=>$("mp").focus(),50);
+</script>
+</body>
+</html>

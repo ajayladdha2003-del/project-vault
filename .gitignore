@@ -1,0 +1,7 @@
+# Never publish the unlocked data
+*data.json
+!vault.enc.json
+*.local*
+.env*
+__pycache__/
+.claude/
