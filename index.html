@@ -161,6 +161,10 @@ const enc=new TextEncoder(),dec=new TextDecoder();
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const b64=u=>{let s="";const a=new Uint8Array(u);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode(...a.subarray(i,i+0x8000));return btoa(s);};
 const b64utf8=s=>b64(enc.encode(s));
+const aesKey=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
+async function seal(key,bytes){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,bytes))};}
+async function tokenKey(secret){return aesKey(new Uint8Array(await crypto.subtle.digest("SHA-256",new Uint8Array([...enc.encode("project-vault-token:"),...secret]))));}
+const b64url=u=>b64(u).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 let V=null,DATA=null,META=null,updated="",sel=null,KEY=null,CHAT=null,DRAFT=null,BUSY=false;
 
 /* ---------- unlock ---------- */
@@ -179,11 +183,17 @@ async function unlock(){
   try{
     const b=await loadBlob();
     const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
-    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:unb64(b.salt),iterations:b.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+    const kek=await crypto.subtle.deriveKey({name:"PBKDF2",salt:unb64(b.salt),iterations:b.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+    let key=kek,raw=null;
+    if(b.v===2){
+      try{raw=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(b.wrap_pw.iv)},kek,unb64(b.wrap_pw.ct)));}catch(_){throw new Error("wrong");}
+      key=await aesKey(raw);
+    }
     let pt;
     try{pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(b.iv)},key,unb64(b.ct));}catch(_){throw new Error("wrong");}
     V=JSON.parse(dec.decode(pt)); V.settings=V.settings||{}; DATA=V.items;
-    META={salt:b.salt,iter:b.iter}; updated=b.updated||""; KEY=key;
+    META={v:b.v||1,salt:b.salt,iter:b.iter,wrap_pw:b.wrap_pw,tokens:b.tokens||[],kek,raw};
+    updated=b.updated||""; KEY=key;
   }catch(e){
     $("lockErr").textContent=e.message==="wrong"?"Wrong password":e.message==="nofile"?"The vault hasn't been published yet":"Couldn't open the vault";
     $("unlockBtn").textContent="Unlock";return;
@@ -391,16 +401,17 @@ async function publish(msg,useToken){
     const cj=await cur.json();
     const remote=JSON.parse(dec.decode(unb64(cj.content.replace(/\s/g,""))));
     if(remote.updated&&updated&&remote.updated>updated&&!confirm("The vault was changed somewhere else after you opened it.\nSave anyway? (Their change will be replaced.)\n\nTip: Cancel, then Lock and unlock to load the newest version."))throw new Error("Not saved");
-    if(remote.salt!==META.salt)throw new Error("The master password was changed elsewhere. Lock and unlock again.");
-    const iv=crypto.getRandomValues(new Uint8Array(12));
-    const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},KEY,enc.encode(JSON.stringify(V)));
+    if(remote.salt!==META.salt||(remote.v||1)!==META.v||(META.v===2&&remote.wrap_pw.ct!==META.wrap_pw.ct&&!META.rekey))throw new Error("The vault's lock was changed elsewhere. Lock and unlock again.");
     const now=new Date().toISOString().replace(/\.\d+Z$/,"Z");
-    const blob={v:1,iter:META.iter,salt:META.salt,iv:b64(iv),ct:b64(ct),updated:now};
+    const box=await seal(KEY,enc.encode(JSON.stringify(V)));
+    const blob=META.v===2
+      ?{v:2,iter:META.iter,salt:META.salt,wrap_pw:META.wrap_pw,tokens:META.tokens,...box,updated:now}
+      :{v:1,iter:META.iter,salt:META.salt,...box,updated:now};
     const put=await gh(`contents/${FILE}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg+" (from vault page)",content:b64utf8(JSON.stringify(blob)),sha:cj.sha,branch:"main"})});
     if(put.status===409||put.status===422)throw new Error("Someone saved at the same time. Lock, unlock and try again.");
     if(put.status===401||put.status===403)throw new Error("GitHub key can't write to the vault. Check it has Contents: Read and write.");
     if(!put.ok)throw new Error("Save failed ("+put.status+")");
-    updated=now;toast("Saved — locked and stored",false,3000);return true;
+    updated=now;META.rekey=false;toast("Saved — locked and stored",false,3000);return true;
   }catch(e){toast(e.message||"Save failed",true,5000);return false;}
   finally{BUSY=false;TOKEN=null;if(sb&&document.body.contains(sb)){sb.disabled=false;sb.innerHTML='<i class="ti ti-device-floppy"></i> Save';}}
 }
@@ -417,8 +428,11 @@ function showGh(reason){
     <li>Click <b>Generate token</b>, copy it, paste it below.</li></ol>`}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:${has?10:0}px"><input class="inp" id="ghTok" type="password" placeholder="github_pat_…" autocomplete="off" style="flex:1;min-width:220px"><button class="btn pri" id="ghSave">Check and connect</button>
   ${has?`<button class="btn danger" id="ghRemove">Disconnect</button>`:""}</div>
-  <div class="muted" style="font-size:12px;margin-top:8px">The key is stored inside the locked vault, never in the page. Anyone with your master password could also change the vault.</div>`;
+  <div class="muted" style="font-size:12px;margin-top:8px">The key is stored inside the locked vault, never in the page. Anyone with your master password could also change the vault.</div>
+  <div style="border-top:1px solid #23262f;margin:18px 0 14px"></div>
+  <div id="tokBox"></div>`;
   $("ghClose").onclick=()=>p.classList.add("hide");
+  renderTokens();
   $("ghSave").onclick=async()=>{
     const t=$("ghTok").value.trim();if(!t){toast("Paste the key first",true);return;}
     const old=V.settings.gh;V.settings.gh=t;
@@ -433,6 +447,43 @@ function showGh(reason){
     else V.settings.gh=old;
   };
 }
+/* ---------- access tokens (for Claude / the command-line tool) ---------- */
+function renderTokens(shown){
+  const box=$("tokBox");if(!box)return;
+  const head=`<div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:6px"><i class="ti ti-key"></i> Access tokens for Claude</div>`;
+  if(META.v!==2){box.innerHTML=head+`<div class="muted" style="font-size:13px">Tokens need a one-time upgrade of the vault. On your PC run <code>py -3.11 vault.py upgrade</code> in the project-vault folder.</div>`;return;}
+  const T=META.tokens;
+  box.innerHTML=head+`<div class="muted" style="font-size:13px;margin-bottom:10px">A token gives full access — read, add and change everything, including passwords. Give it only to Claude on your own PC. Revoke it any time.</div>
+   ${shown?`<div style="background:#1a2a1f;border:1px solid #2f6b45;border-radius:10px;padding:12px;margin-bottom:12px">
+      <div style="font-size:13px;color:#4fd18b;margin-bottom:6px"><b>Copy this token now — it won't be shown again.</b></div>
+      <div style="display:flex;gap:8px;align-items:center"><code style="flex:1;word-break:break-all;font-size:12px">${esc(shown)}</code><button class="btn sm" id="tokCopy"><i class="ti ti-copy"></i> Copy</button></div>
+      <div class="muted" style="font-size:12px;margin-top:8px">On your PC, run <code>py -3.11 vault.py login</code> in the project-vault folder and paste it there (not in the chat).</div></div>`:""}
+   ${T.length?T.map((t,k)=>`<div class="lr"><div class="av" style="background:#8b7cf6"><i class="ti ti-robot"></i></div><span style="flex:1"><b style="color:#fff">${esc(t.name)}</b> <span class="muted">· made ${new Date(t.created).toLocaleDateString([], {day:"numeric",month:"short",year:"numeric"})}</span></span><button class="btn sm danger" data-rev="${k}">Revoke</button></div>`).join("")
+     :`<div class="muted" style="font-size:13px;margin-bottom:8px">No tokens yet.</div>`}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="inp" id="tokName" placeholder="Token name, e.g. Claude on this PC" style="flex:1;min-width:200px"><button class="btn pri" id="tokNew"><i class="ti ti-plus"></i> Create token</button></div>
+   ${T.length?`<div style="margin-top:12px"><button class="btn sm danger" id="tokRekey"><i class="ti ti-lock-cog"></i> Revoke all and re-lock the vault</button> <span class="muted" style="font-size:12px">Use this if a token may have leaked.</span></div>`:""}`;
+  if($("tokCopy"))$("tokCopy").onclick=()=>copyText(shown);
+  $("tokNew").onclick=async()=>{
+    const name=$("tokName").value.trim()||"Claude";
+    const secret=crypto.getRandomValues(new Uint8Array(32)), id=[...crypto.getRandomValues(new Uint8Array(4))].map(x=>x.toString(16).padStart(2,"0")).join("");
+    const wrap=await seal(await tokenKey(secret),META.raw);
+    META.tokens.push({id,name,created:new Date().toISOString(),wrap});
+    if(await publish(`Create token "${name}"`))renderTokens(`pvt_${id}_${b64url(secret)}`);else META.tokens.pop();
+  };
+  box.querySelectorAll("[data-rev]").forEach(e=>e.onclick=async()=>{
+    const t=META.tokens[e.dataset.rev];if(!confirm(`Revoke "${t.name}"? It stops working straight away.`))return;
+    const keep=META.tokens.slice();META.tokens.splice(e.dataset.rev,1);
+    if(await publish(`Revoke token "${t.name}"`))renderTokens();else META.tokens=keep;
+  });
+  if($("tokRekey"))$("tokRekey").onclick=async()=>{
+    if(!confirm("Revoke ALL tokens and re-lock the vault with a fresh key?\nAny copy someone made of a token stops working. You'll need to make a new token for Claude."))return;
+    const old={raw:META.raw,wrap:META.wrap_pw,tokens:META.tokens,key:KEY};
+    META.raw=crypto.getRandomValues(new Uint8Array(32));KEY=await aesKey(META.raw);
+    META.wrap_pw=await seal(META.kek,META.raw);META.tokens=[];META.rekey=true;
+    if(await publish("Revoke all tokens and re-lock"))renderTokens();
+    else{META.raw=old.raw;META.wrap_pw=old.wrap;META.tokens=old.tokens;KEY=old.key;META.rekey=false;}
+  };
+}
 $("setBtn").onclick=()=>{const p=$("ghPanel");if(p.classList.contains("hide"))showGh("");else p.classList.add("hide");};
 $("newBtn").onclick=()=>newItem("project");
 
@@ -441,7 +492,11 @@ async function fetchPlain(name){
   const r=await fetch("chats/"+name+".bin",{cache:"no-store"});
   if(!r.ok)throw new Error("Couldn't download this chat");
   const buf=new Uint8Array(await r.arrayBuffer());
-  return crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},KEY,buf.slice(12));
+  return crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},await keyFor(name),buf.slice(12));
+}
+async function keyFor(name){
+  for(const it of DATA)for(const c of it.chats||[])if(c.enc===name&&c.ck)return aesKey(unb64(c.ck));
+  return KEY;
 }
 async function openChat(c,btn){
   const old=btn.textContent;btn.textContent="Opening…";btn.disabled=true;
